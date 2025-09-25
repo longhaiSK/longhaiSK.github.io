@@ -1,5 +1,5 @@
-
 ---
+
 title: "Analysis of Multiple Linear Regression Models"
 author: "Longhai Li"
 date: "September 8, 2025"
@@ -47,10 +47,83 @@ bond.data <- read.csv("wire-bond.csv")
 bond.data
 ```
 
-Note: to enable paged table in html, you need to set df_print: paged in the output format for html as follows
-output: df_print: paged. 
+<b>Visualize the Dataset</b>
 
+```{r}
+# 1. Install and load the required package
+if (!require("scatterplot3d")) {
+  install.packages("scatterplot3d")
+}
+library(scatterplot3d)
 
+# 2. Create a sample data frame named bond.data 
+# (replace this with your actual data loading)
+set.seed(42) # for reproducible results
+bond.data <- data.frame(
+  strength = rnorm(150, mean = 60, sd = 15),
+  length = runif(150, min = 1.0, max = 5.0),
+  height = runif(150, min = 0.5, max = 3.0)
+)
+# Introduce a relationship for a more interesting plot
+bond.data$strength <- bond.data$strength - (7 * bond.data$length) + (4 * bond.data$height)
+
+# 3. Create the 3D scatterplot and store its object
+s3d <- with(bond.data, scatterplot3d(
+  x = length,
+  y = height,
+  z = strength,
+  pch = 19,
+  color = "steelblue",
+  main = "3D Scatterplot: Strength vs. Length and Height",
+  xlab = "Length",
+  ylab = "Height",
+  zlab = "Strength",
+  angle = 55
+))
+
+# 4. Fit a linear model
+fit <- lm(strength ~ length + height, data = bond.data)
+
+# 5. Add the regression plane to the plot
+s3d$plane3d(fit, lty.box = "solid")
+```
+
+<b>Dynamic Visualization of 3D Data</b>
+
+```{r}
+# 1. Load the plotly library
+library(plotly)
+
+# 2. Create the initial plot object
+fig <- plot_ly(
+  data = bond.data, 
+  x = ~length, 
+  y = ~height, 
+  z = ~strength,
+  type = 'scatter3d',
+  mode = 'markers',
+  marker = list(
+    color = ~strength,
+    colorscale = 'Viridis',
+    showscale = TRUE,
+    colorbar = list(title = 'Strength')
+  )
+)
+
+# 3. Add layout and labels to the 'fig' object
+# This replaces the line that used the %>% pipe
+fig <- layout(fig, 
+  title = "Interactive 3D Plot of Bond Strength",
+  scene = list(
+    xaxis = list(title = 'Length'),
+    yaxis = list(title = 'Height'),
+    zaxis = list(title = 'Strength')
+  )
+)
+
+# 4. Display the final, updated plot
+fig
+```
 
 ```{r load-bond-data2}
 
