@@ -1,0 +1,820 @@
+---
+title: "Spectral Theory and Generalized Inverse"
+---
+
+```{r}
+#| label: setup-images-lec20-p1-10
+#| include: false
+#| warning: false
+
+library(pdftools)
+library(magick)
+
+# Define path to PDF
+pdf_path <- "../Lec20-matrix.pdf"
+img_dir <- "lec20_images"
+
+# Create image directory
+if (!dir.exists(img_dir)) {
+  dir.create(img_dir)
+}
+
+# Helper function to extract and crop a specific page
+extract_page_image <- function(page_num, filename, geometry = "1200x800+0+200", force = FALSE) {
+  target_file <- file.path(img_dir, filename)
+  
+  if (file.exists(pdf_path) && (force || !file.exists(target_file))) {
+    tryCatch({
+      bitmap <- pdf_render_page(pdf_path, page = page_num, dpi = 150)
+      img <- image_read(bitmap)
+      img_cropped <- image_crop(img, geometry)
+      image_write(img_cropped, target_file)
+    }, error = function(e) {
+      warning(paste("Failed to extract page", page_num, ":", e$message))
+    })
+  }
+}
+```
+
+
+This chapter covers a review of matrix algebra concepts essential for linear models, including eigenvalues, spectral decomposition, and generalized inverses.
+
+## Spectral Theory
+
+### Eigenvalues and Eigenvectors
+
+::: {#def-eigen}
+### Eigenvalues and Eigenvectors
+
+For a square matrix $A$ ($n \times n$), a scalar $\lambda$ is an **eigenvalue** and a non-zero vector $x$ is the corresponding **eigenvector** if:
+
+$$
+Ax = \lambda x \iff (A - \lambda I_n)x = 0
+$$
+
+The eigenvalues are found by solving the characteristic equation:
+$$
+|A - \lambda I_n| = 0
+$$
+:::
+
+
+### Quadratic Form
+:::{#def-quadratic-form}
+
+A **quadratic form** in $n$ variables $x_1, x_2, \dots, x_n$ is a scalar function defined by a symmetric matrix $A$:
+$$
+Q(x) = x'Ax = \sum_{i=1}^n \sum_{j=1}^n a_{ij} x_i x_j
+$$
+:::
+
+### Positive and Non-Negative Definite Matrices
+
+:::{#def-pos-def}
+#### Positive and Non-Negative Definite Matrices
+
+A symmetric matrix $A$ is **positive definite (p.d.)** if:
+$$
+x'Ax > 0 \quad \forall x \ne 0
+$$
+It is **non-negative definite (n.n.d.)** if:
+$$
+x'Ax \ge 0 \quad \forall x
+$$
+:::
+
+:::{#thm-nnd-properties}
+## Properties of Definite Matrices
+
+Let $A$ be a symmetric $n \times n$ matrix with eigenvalues $\lambda_1, \dots, \lambda_n$.
+
+1.  **Eigenvalue Characterization:**
+    * $A$ is p.d. $\iff$ all $\lambda_i > 0$.
+    * $A$ is n.n.d. $\iff$ all $\lambda_i \ge 0$.
+
+2.  **Determinant and Inverse:**
+    * If $A$ is p.d., then $|A| > 0$ and $A^{-1}$ exists.
+    * If $A$ is n.n.d. and singular, then $|A| = 0$ (at least one $\lambda_i = 0$).
+
+3.  **Gram Matrices ($B'B$):**
+    Let $B$ be an $n \times p$ matrix.
+
+    * If $\text{rank}(B) = p$, then $B'B$ is p.d.
+    * If $\text{rank}(B) < p$, then $B'B$ is n.n.d.
+:::
+
+### Properties of Symmetric Matrices
+:::{#thm-symmetric-properties}
+#### Properties of Symmetric Matrices
+Let $A$ be a symmetric matrix with spectral decomposition $A = Q \Lambda Q'$. The following properties hold:
+
+1.  **Trace:** $\text{tr}(A) = \sum \lambda_i$.
+2.  **Determinant:** $|A| = \prod \lambda_i$.
+3.  **Singularity:** $A$ is singular if and only if at least one $\lambda_i = 0$.
+4.  **Inverse:** If $A$ is non-singular ($\lambda_i \ne 0$), then $A^{-1} = Q \Lambda^{-1} Q'$.
+5.  **Powers:** $A^k = Q \Lambda^k Q'$.
+    * *Square Root:* $A^{1/2} = Q \Lambda^{1/2} Q'$ (if $\lambda_i \ge 0$).
+6.  **Spectral Representation of Quadratic Forms:** The quadratic form $x'Ax$ can be diagonalized using the eigenvectors of $A$:
+    $$
+    x'Ax = x' Q \Lambda Q' x = y' \Lambda y = \sum_{i=1}^n \lambda_i y_i^2
+    $$
+    where $y = Q'x$ represents a rotation of the coordinate system.
+:::
+
+### Spectral Representation of Projection Matrices 
+
+We revisit projection matrices in the context of eigenvalues.
+
+::: {#thm-proj-eigen}
+### Eigenvalues of Projection Matrices
+
+A symmetric matrix $P$ is a projection matrix (idempotent, $P^2=P$) if and only if its eigenvalues are either 0 or 1.
+
+$$
+P^2 x = \lambda^2 x \quad \text{and} \quad Px = \lambda x \implies \lambda^2 = \lambda \implies \lambda \in \{0, 1\}
+$$
+:::
+
+For a projection matrix $P$:
+
+* If $x \in Col(P)$, $Px = x$ (Eigenvalue 1).
+* If $x \perp Col(P)$, $Px = 0$ (Eigenvalue 0).
+* $\text{rank}(P) = \text{tr}(P) = \sum \lambda_i$ (Count of 1s).
+
+::: {#exm-trace-P}
+For $P = \frac{1}{n} J_n J_n'$, the rank is $\text{tr}(P) = 1$.
+:::
+
+
+
+
+-----
+
+
+### Singular Value Decomposition (SVD)
+
+:::{#thm-svd}
+## Singular Value Decomposition (SVD)
+
+Let $X$ be an $n \times p$ matrix with rank $r \le \min(n, p)$. $X$ can be decomposed into the product of three matrices:
+
+$$
+X = U \mathbf{D} V'
+$$
+
+**1. Partitioned Matrix Form**
+
+$$
+X = \underset{n \times n}{(U_1, U_2)}
+\begin{pmatrix}
+\Lambda_r & O_{r \times (p-r)} \\
+O_{(n-r) \times r} & O_{(n-r) \times (p-r)}
+\end{pmatrix}
+\underset{p \times p}{
+\begin{pmatrix}
+V_1' \\
+V_2'
+\end{pmatrix}
+}
+$$
+
+**2. Detailed Matrix Form**
+
+Expanding the diagonal matrix explicitly:
+
+$$
+X = \underset{n \times n}{(u_1, \dots, u_n)}
+\left(
+\begin{array}{cccc|c}
+\lambda_1 & 0 & \dots & 0 &  \\
+0 & \lambda_2 & \dots & 0 & O_{12} \\
+\vdots & \vdots & \ddots & \vdots &  \\
+0 & 0 & \dots & \lambda_r &  \\
+\hline
+ & O_{21} & & & O_{22}
+\end{array}
+\right)
+\underset{p \times p}{
+\begin{pmatrix}
+v_1' \\
+\vdots \\
+v_p'
+\end{pmatrix}
+}
+$$
+
+**3. Reduced Form**
+
+$$
+X = U_1 \Lambda_r V_1' = \sum_{i=1}^r \lambda_i u_i v_i'
+$$
+
+**Properties:**
+
+1.  **Singular Values ($\Lambda_r$):** $\Lambda_r = \text{diag}(\lambda_1, \dots, \lambda_r)$ contains the singular values ($\lambda_i > 0$), which are the square roots of the non-zero eigenvalues of $X'X$.
+2.  **Orthogonality:**
+    * $U$ is $n \times n$ orthogonal ($U'U = I_n$).
+    * $V$ is $p \times p$ orthogonal ($V'V = I_p$).
+:::
+
+#### Connection to Gram Matrices
+
+The matrices $U$ and $V$ provide the basis vectors (eigenvectors) for the Gram matrices of $X$.
+
+1.  **Right Singular Vectors ($V$):**
+    The columns of $V$ are the eigenvectors of the Gram matrix $X'X$.
+    $$
+    X'X = (U \Lambda V')' (U \Lambda V') = V \Lambda U' U \Lambda V' = V \Lambda^2 V'
+    $$
+
+    * The eigenvalues of $X'X$ are the squared singular values $\lambda_i^2$.
+
+2.  **Left Singular Vectors ($U$):**
+    The columns of $U$ are the eigenvectors of the Gram matrix $XX'$.
+    $$
+    XX' = (U \Lambda V') (U \Lambda V')' = U \Lambda V' V \Lambda U' = U \Lambda^2 U'
+    $$
+
+    * The eigenvalues of $XX'$ are also $\lambda_i^2$ (for non-zero values).
+
+#### Numerical Example
+
+Consider the matrix $X = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$.
+
+1.  **Compute $X'X$ and find $V$:**
+    $$
+    X'X = \begin{pmatrix} 1 & 2 \\ 1 & 2 \end{pmatrix} \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix} = \begin{pmatrix} 5 & 5 \\ 5 & 5 \end{pmatrix}
+    $$
+
+    * Eigenvalues of $X'X$: Trace is 10, Determinant is 0. Thus, $\mu_1 = 10, \mu_2 = 0$.
+    * **Singular Values:** $\lambda_1 = \sqrt{10}, \lambda_2 = 0$.
+    * Eigenvector for $\mu_1=10$: Normalized $v_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \end{pmatrix}$.
+    * Eigenvector for $\mu_2=0$: Normalized $v_2 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ -1 \end{pmatrix}$.
+    * Therefore, $V = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$.
+
+2.  **Compute $XX'$ and find $U$:**
+    $$
+    XX' = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix} \begin{pmatrix} 1 & 2 \\ 1 & 2 \end{pmatrix} = \begin{pmatrix} 2 & 4 \\ 4 & 8 \end{pmatrix}
+    $$
+
+    * Eigenvalues are again 10 and 0.
+    * Eigenvector for $\mu_1=10$: Normalized $u_1 = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 \\ 2 \end{pmatrix}$.
+    * Eigenvector for $\mu_2=0$: Normalized $u_2 = \frac{1}{\sqrt{5}}\begin{pmatrix} 2 \\ -1 \end{pmatrix}$.
+    * Therefore, $U = \frac{1}{\sqrt{5}}\begin{pmatrix} 1 & 2 \\ 2 & -1 \end{pmatrix}$.
+
+3.  **Verification:**
+    $$
+    X = \sqrt{10} u_1 v_1' = \sqrt{10} \begin{pmatrix} \frac{1}{\sqrt{5}} \\ \frac{2}{\sqrt{5}} \end{pmatrix} \begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}
+    $$
+
+## Cholesky Decomposition
+
+A symmetric matrix $A$ has a Cholesky decomposition if and only if it is **non-negative definite** (i.e., $x'Ax \ge 0$ for all $x$).
+
+$$
+A = B'B
+$$
+
+where $B$ is an **upper triangular** matrix with non-negative diagonal entries.
+
+### Matrix Representation of the Algorithm
+
+To derive the algorithm, we equate the elements of $A$ with the product of the lower triangular matrix $B'$ and the upper triangular matrix $B$.
+
+For a $3 \times 3$ matrix, this looks like:
+
+$$
+\underbrace{\begin{pmatrix}
+a_{11} & a_{12} & a_{13} \\
+a_{21} & a_{22} & a_{23} \\
+a_{31} & a_{32} & a_{33}
+\end{pmatrix}}_{A}
+=
+\underbrace{\begin{pmatrix}
+b_{11} & 0 & 0 \\
+b_{12} & b_{22} & 0 \\
+b_{13} & b_{23} & b_{33}
+\end{pmatrix}}_{B'}
+\underbrace{\begin{pmatrix}
+b_{11} & b_{12} & b_{13} \\
+0 & b_{22} & b_{23} \\
+0 & 0 & b_{33}
+\end{pmatrix}}_{B}
+$$
+
+Multiplying the matrices on the right yields the system of equations:
+
+$$
+A = \begin{pmatrix}
+\mathbf{b_{11}^2} & b_{11}b_{12} & b_{11}b_{13} \\
+b_{12}b_{11} & \mathbf{b_{12}^2 + b_{22}^2} & b_{12}b_{13} + b_{22}b_{23} \\
+b_{13}b_{11} & b_{13}b_{12} + b_{23}b_{22} & \mathbf{b_{13}^2 + b_{23}^2 + b_{33}^2}
+\end{pmatrix}
+$$
+
+By solving for the bolded diagonal terms and substituting known values from previous rows, we get the recursive algorithm.
+
+### The Algorithm
+
+1.  **Row 1:** Solve for $b_{11}$ using $a_{11}$, then solve the rest of the row ($b_{1j}$) by division.
+    * $b_{11} = \sqrt{a_{11}}$
+    * $b_{1j} = a_{1j}/b_{11}$
+
+2.  **Row 2:** Solve for $b_{22}$ using $a_{22}$ and the known $b_{12}$, then solve $b_{2j}$.
+    * $b_{22} = \sqrt{a_{22} - b_{12}^2}$
+    * $b_{2j} = (a_{2j} - b_{12}b_{1j}) / b_{22}$
+
+3.  **Row 3:** Solve for $b_{33}$ using $a_{33}$ and the known $b_{13}, b_{23}$.
+    * $b_{33} = \sqrt{a_{33} - b_{13}^2 - b_{23}^2}$
+
+### Numerical Example
+
+Consider the positive definite matrix $A$:
+$$
+A = \begin{pmatrix}
+4 & 2 & -2 \\
+2 & 10 & 2 \\
+-2 & 2 & 6
+\end{pmatrix}
+$$
+
+We find $B$ such that $A = B'B$:
+
+1.  **First Row of B ($b_{11}, b_{12}, b_{13}$):**
+    * $b_{11} = \sqrt{4} = 2$
+    * $b_{12} = 2 / 2 = 1$
+    * $b_{13} = -2 / 2 = -1$
+
+2.  **Second Row of B ($b_{22}, b_{23}$):**
+    * $b_{22} = \sqrt{10 - (1)^2} = \sqrt{9} = 3$
+    * $b_{23} = (2 - (1)(-1)) / 3 = 3/3 = 1$
+
+3.  **Third Row of B ($b_{33}$):**
+    * $b_{33} = \sqrt{6 - (-1)^2 - (1)^2} = \sqrt{4} = 2$
+
+**Result:**
+$$
+B = \begin{pmatrix}
+2 & 1 & -1 \\
+0 & 3 & 1 \\
+0 & 0 & 2
+\end{pmatrix}
+$$
+
+## Generalized Inverses
+
+### Motivation
+
+Consider the linear system $X\beta = y$.
+In $\mathbb{R}^2$, if $X = [x_1, x_2]$ is invertible, the solution is unique: $\beta = X^{-1}y$. This satisfies $X(X^{-1}y) = y$.However, if $X$ is not square or not invertible (e.g., $X$ is $2 \times 3$), $X\beta = y$ does not have a unique solution. We seek a matrix $G$ such that $\beta = Gy$ provides a solution whenever $y \in C(X)$ (the column space of X). Substituting $\beta = Gy$ into the equation $X\beta = y$:
+$$
+X(Gy) = y \quad \forall y \in C(X)
+$$
+Since any $y \in C(X)$ can be written as $Xw$ for some vector $w$:
+$$
+XGXw = Xw \quad \forall w
+$$
+This implies the defining condition:
+$$
+XGX = X
+$$
+
+
+### Definition of Generalized Inverse
+
+::: {#def-gen-inverse}
+### Generalized Inverse
+Let $X$ be an $n \times p$ matrix. A matrix $X^-$ of size $p \times n$ is called a **generalized inverse** of $X$ if it satisfies:
+$$
+XX^-X = X
+$$
+:::
+
+
+
+:::{#exm-ginverse}
+### Examples of Generalized Inverse
+
+* **Example 1: Diagonal Matrix**
+    If $X = \text{diag}(\lambda_1, \lambda_2, 0, 0)$, we can write it in matrix form as:
+    $$
+    X = \begin{pmatrix}
+    \lambda_1 & 0 & 0 & 0 \\
+    0 & \lambda_2 & 0 & 0 \\
+    0 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 0
+    \end{pmatrix}
+    $$
+    A generalized inverse is obtained by inverting the non-zero elements:
+    $$
+    X^- = \begin{pmatrix}
+    \lambda_1^{-1} & 0 & 0 & 0 \\
+    0 & \lambda_2^{-1} & 0 & 0 \\
+    0 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 0
+    \end{pmatrix}
+    $$
+
+* **Example 2: Row Vector**
+    Let $X = (1, 2, 3)$.
+    One possible generalized inverse is a column vector where the first element is the reciprocal of the first non-zero element of $X$ (which is $1$), and others are zero:
+    $$
+    X^- = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}
+    $$
+    **Verification:**
+    $$
+    XX^-X = (1, 2, 3) \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} (1, 2, 3) = (1) \cdot (1, 2, 3) = (1, 2, 3) = X
+    $$
+    Other valid generalized inverses include $\begin{pmatrix} 0 \\ 1/2 \\ 0 \end{pmatrix}$ or $\begin{pmatrix} 0 \\ 0 \\ 1/3 \end{pmatrix}$.
+
+* **Example 3: Rank Deficient Matrix**
+    Let $A = \begin{pmatrix} 2 & 2 & 3 \\ 1 & 0 & 1 \\ 3 & 2 & 4 \end{pmatrix}$.
+    Note that Row 3 = Row 1 + Row 2, so Rank$(A) = 2$.
+
+    **Solution:**
+    A generalized inverse can be found by locating a non-singular $2 \times 2$ submatrix, inverting it, and padding the rest with zeros.
+    Let's take the top-left minor $M = \begin{pmatrix} 2 & 2 \\ 1 & 0 \end{pmatrix}$.
+    The inverse is $M^{-1} = \frac{1}{-2}\begin{pmatrix} 0 & -2 \\ -1 & 2 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 0.5 & -1 \end{pmatrix}$.
+
+    Placing this in the corresponding position in $A^-$ and setting the rest to 0:
+    $$
+    A^- = \begin{pmatrix} 0 & 1 & 0 \\ 0.5 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+    $$
+
+    **Verification ($AA^-A = A$):**
+    First, compute $AA^-$:
+    $$
+    AA^- = \begin{pmatrix} 2 & 2 & 3 \\ 1 & 0 & 1 \\ 3 & 2 & 4 \end{pmatrix} \begin{pmatrix} 0 & 1 & 0 \\ 0.5 & -1 & 0 \\ 0 & 0 & 0 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 1 & 1 & 0 \end{pmatrix}
+    $$
+    Then multiply by $A$:
+    $$
+    (AA^-)A = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 1 & 1 & 0 \end{pmatrix} \begin{pmatrix} 2 & 2 & 3 \\ 1 & 0 & 1 \\ 3 & 2 & 4 \end{pmatrix} = \begin{pmatrix} 2 & 2 & 3 \\ 1 & 0 & 1 \\ 3 & 2 & 4 \end{pmatrix} = A
+    $$
+:::
+
+### A General Procedure to Find a Generalized Inverse
+
+If we can partition $X$ (possibly after permuting rows/columns) such that $R_{11}$ is a non-singular rank $r$ submatrix:
+
+$$
+X = \begin{pmatrix} R_{11} & R_{12} \\ R_{21} & R_{22} \end{pmatrix}
+$$
+
+Then a generalized inverse is:
+
+$$
+X^- = \begin{pmatrix} R_{11}^{-1} & 0 \\ 0 & 0 \end{pmatrix}
+$$
+
+**Verification:**
+
+$$
+\begin{aligned}
+XX^-X &= \begin{pmatrix} R_{11} & R_{12} \\ R_{21} & R_{22} \end{pmatrix} \begin{pmatrix} R_{11}^{-1} & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} R_{11} & R_{12} \\ R_{21} & R_{22} \end{pmatrix} \\
+&= \begin{pmatrix} I_r & 0 \\ R_{21}R_{11}^{-1} & 0 \end{pmatrix} \begin{pmatrix} R_{11} & R_{12} \\ R_{21} & R_{22} \end{pmatrix} \\
+&= \begin{pmatrix} R_{11} & R_{12} \\ R_{21} & R_{21}R_{11}^{-1}R_{12} \end{pmatrix}
+\end{aligned}
+$$
+Note that since rank$(X) = \text{rank}(R_{11})$, the rows of $[R_{21}, R_{22}]$ are linear combinations of $[R_{11}, R_{12}]$, implying $R_{22} = R_{21}R_{11}^{-1}R_{12}$. Thus, $XX^-X = X$.
+
+**An Algorithm for Finding a Generalized Inverse**
+
+A systematic procedure to find a generalized inverse $A^-$ for any matrix $A$:
+
+1.  Find any non-singular $r \times r$ submatrix $C$, where $r$ is the rank of $A$. It is not necessary for the elements of $C$ to occupy adjacent rows and columns in $A$.
+2.  Find $C^{-1}$ and $(C^{-1})'$.
+3.  Replace the elements of $C$ in $A$ with the elements of $(C^{-1})'$.
+4.  Replace all other elements in $A$ with zeros.
+5.  Transpose the resulting matrix.
+
+**Matrix Visual Representation**
+$$
+\underset{\text{Original } A}{\begin{pmatrix}
+\times & \otimes & \times & \otimes \\
+\times & \otimes & \times & \otimes \\
+\times & \times & \times & \times
+\end{pmatrix}}
+\xrightarrow[\text{with } (C^{-1})']{\text{Replace } C}
+\underset{\text{Intermediate}}{\begin{pmatrix}
+\times & \triangle & \times & \triangle \\
+\times & \triangle & \times & \triangle \\
+\times & \times & \times & \times
+\end{pmatrix}}
+\xrightarrow[\text{Result}]{\text{Transpose}}
+\underset{\text{Final } A^-}{\begin{pmatrix}
+\times & \times & \times \\
+\square & \square & \times \\
+\times & \times & \times \\
+\square & \square & \times
+\end{pmatrix}}
+$$
+
+**Legend:**
+
+* $\otimes$: Elements of submatrix $C$
+* $\triangle$: Elements of $(C^{-1})'$
+* $\square$: Elements of $C^{-1}$ (after transposition)
+* $\times$: Other elements (replaced by 0 in the final calculation)
+
+### Moore-Penrose Inverse
+
+The Moore-Penrose inverse (denoted $X^+$) is a unique generalized inverse defined via Singular Value Decomposition (SVD).
+
+If $X$ has SVD:
+$$
+X = U \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} V'
+$$
+
+Then the Moore-Penrose inverse is:
+$$
+X^+ = V \begin{pmatrix} \Lambda_r^{-1} & 0 \\ 0 & 0 \end{pmatrix} U'
+$$
+
+where $\Lambda_r = \text{diag}(\lambda_1, \dots, \lambda_r)$ contains the singular values. Unlike standard generalized inverses, $X^+$ is unique.
+
+**Verification:**
+
+We verify that $X^+$ satisfies the condition $XX^+X = X$.
+
+1.  **Substitute definitions:**
+    $$
+    XX^+X = \left[ U \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} V' \right] \left[ V \begin{pmatrix} \Lambda_r^{-1} & 0 \\ 0 & 0 \end{pmatrix} U' \right] \left[ U \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} V' \right]
+    $$
+
+2.  **Apply orthogonality:**
+    Recall that $V'V = I$ and $U'U = I$.
+    $$
+    = U \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} \underbrace{(V'V)}_{I} \begin{pmatrix} \Lambda_r^{-1} & 0 \\ 0 & 0 \end{pmatrix} \underbrace{(U'U)}_{I} \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} V'
+    $$
+
+3.  **Multiply diagonal matrices:**
+    $$
+    = U \left[ \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} \Lambda_r^{-1} & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} \right] V'
+    $$
+    Since $\Lambda_r \Lambda_r^{-1} \Lambda_r = I \cdot \Lambda_r = \Lambda_r$:
+    $$
+    = U \begin{pmatrix} \Lambda_r & 0 \\ 0 & 0 \end{pmatrix} V' = X
+    $$
+
+### Solving Linear Systems with Generalized Inverse
+
+We apply generalized inverses to solve systems of linear equations $X\beta = c$ where $X$ is $n \times p$.
+
+::: {#def-consistency}
+### Consistency and Solution
+The system $X\beta = c$ is consistent if and only if $c \in \mathcal{C}(X)$ (the column space of $X$). If consistent, $\beta = X^- c$ is a solution.
+:::
+
+**Proof:**
+If the system is consistent, there exists some $b$ such that $Xb = c$.
+Using the definition $XX^-X = X$:
+$$
+X(X^- c) = X(X^- X b) = (XX^-X)b = Xb = c
+$$
+Thus, $X^-c$ is a solution. Note that the solution is not unique if $X$ is not full rank.
+
+
+:::{#exm-gi-sol-ls}
+### Examples of Solutions of Linear System with Generalized Inverse
+
+* **Example 1: Underdetermined System**
+
+  Let $X = \begin{pmatrix} 1 & 2 & 3 \end{pmatrix}$ and we want to solve $X\beta = 4$.
+  
+  **Solution 1:**
+  Using the generalized inverse $X^- = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}$:
+  $$
+  \beta = X^- \cdot 4 = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} 4 = \begin{pmatrix} 4 \\ 0 \\ 0 \end{pmatrix}
+  $$
+  **Verification:**
+  $$
+  X\beta = \begin{pmatrix} 1 & 2 & 3 \end{pmatrix} \begin{pmatrix} 4 \\ 0 \\ 0 \end{pmatrix} = 1(4) + 2(0) + 3(0) = 4 \quad \checkmark
+  $$
+  
+  **Solution 2:**
+  Using another generalized inverse $X^- = \begin{pmatrix} 0 \\ 0 \\ 1/3 \end{pmatrix}$:
+  $$
+  \beta = X^- \cdot 4 = \begin{pmatrix} 0 \\ 0 \\ 1/3 \end{pmatrix} 4 = \begin{pmatrix} 0 \\ 0 \\ 4/3 \end{pmatrix}
+  $$
+  **Verification:**
+  $$
+  X\beta = \begin{pmatrix} 1 & 2 & 3 \end{pmatrix} \begin{pmatrix} 0 \\ 0 \\ 4/3 \end{pmatrix} = 0 + 0 + 3(4/3) = 4 \quad \checkmark
+  $$
+  
+* **Example 2: Overdetermined System**
+
+  Let $X = \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix}$. Solve $X\beta = \begin{pmatrix} 2 \\ 4 \\ 6 \end{pmatrix} = c$.
+  Here $c = 2X$, so the system is consistent. Since $X$ is a column vector, $\beta$ is a scalar.
+  
+  **Solution:**
+  Using the generalized inverse $X^- = \begin{pmatrix} 1 & 0 & 0 \end{pmatrix}$:
+  $$
+  \beta = X^- c = \begin{pmatrix} 1 & 0 & 0 \end{pmatrix} \begin{pmatrix} 2 \\ 4 \\ 6 \end{pmatrix} = 1(2) + 0(4) + 0(6) = 2
+  $$
+  **Verification:**
+  $$
+  X\beta = \begin{pmatrix} 1 \\ 2 \\ 3 \end{pmatrix} (2) = \begin{pmatrix} 2 \\ 4 \\ 6 \end{pmatrix} = c \quad \checkmark
+  $$
+:::
+
+## Least Squares with Generalized Inverse
+
+### Projection Matrix with Generalized Inverse of $X'X$
+
+For the normal equations $(X'X)\beta = X'y$, a solution is given by:
+$$
+\hat{\beta} = (X'X)^- X'y
+$$
+The fitted values are $$\hat{y} = X\hat{\beta} = X(X'X)^- X'y.$$
+This $\hat{y}$ represents the unique orthogonal projection of $y$ onto $Col(X)$.
+
+
+
+### Invariance and Uniqueness of "the" Projection Matrix
+
+
+
+:::{#thm-transpose}
+## Transpose Property of Generalized Inverses
+$(X^-)'$ is a version of $(X')^-$. That is, $(X^-)'$ is a generalized inverse of $X'$.
+:::
+
+:::{.proof}
+
+By definition, a generalized inverse $X^-$ satisfies the property:
+$$
+X X^- X = X
+$$
+
+To verify that $(X^-)'$ is a generalized inverse of $X'$, we need to show that it satisfies the condition $A G A = A$ where $A = X'$ and $G = (X^-)'$.
+
+1.  Start with the fundamental definition:
+    $$
+    X X^- X = X
+    $$
+
+2.  Take the transpose of both sides of the equation:
+    $$
+    (X X^- X)' = X'
+    $$
+
+3.  Apply the reverse order law for transposes, $(ABC)' = C' B' A'$:
+    $$
+    X' (X^-)' X' = X'
+    $$
+
+Since substituting $(X^-)'$ into the generalized inverse equation for $X'$ yields $X'$, $(X^-)'$ is a valid generalized inverse of $X'$.
+:::
+:::{#lem-invariance}
+### Invariance of Generalized Least Squares
+For any version of the generalized inverse $(X'X)^-$, the matrix $X'(X'X)^- X'$ is invariant and equals $X'$.
+$$
+X'X(X'X)^- X' = X'
+$$
+:::
+
+**Proof (using Projection):**
+Let $P = X(X'X)^- X'$. This is the projection matrix onto $\mathcal{C}(X)$.
+By definition of projection, $Px = x$ for any $x \in Col(X)$.
+Since columns of $X$ are in $Col(X)$, $PX = X$.
+Taking the transpose: $(PX)' = X' \implies X'P' = X'$.
+Since projection matrices are symmetric ($P=P'$), $X'P = X'$.
+Substituting $P$: $X' X (X'X)^- X' = X'$.
+
+**Proof (Direct Matrix Manipulation):**
+Decompose $y = X\beta + e$ where $e \perp Col(X)$ (i.e., $X'e = 0$).
+$$
+\begin{aligned}
+X'X(X'X)^- X' y &= X'X(X'X)^- X' (X\beta + e) \\
+&= X'X(X'X)^- X'X\beta + X'X(X'X)^- X'e
+\end{aligned}
+$$
+Using the property $A A^- A = A$ (where $A=X'X$), the first term becomes $X'X\beta$.
+The second term is 0 because $X'e = 0$.
+Thus, the expression simplifies to $X'X\beta = X'(X\beta) = X'\hat{y}_{proj}$.
+This implies the operator acts as $X'$.
+
+:::{#thm-proj-properties}
+## Properties of Projection Matrix $P$
+Let $P = X(X'X)^- X'$. This matrix has the following properties:
+
+1.  **Symmetry:** $P = P'$.
+2.  **Idempotence:** $P^2 = P$.
+    $$
+    P^2 = X(X'X)^- X' X(X'X)^- X' = X(X'X)^- (X'X (X'X)^- X')
+    $$
+    Using the identity from @lem-invariance ($X'X(X'X)^- X' = X'$), this simplifies to:
+    $$
+    X(X'X)^- X' = P
+    $$
+
+3.  **Uniqueness:** $P$ is unique and invariant to the choice of the generalized inverse $(X'X)^-$.
+:::
+
+:::{.proof}
+**Proof of Uniqueness:**
+
+Let $A$ and $B$ be two different generalized inverses of $X'X$. Define $P_A = X A X'$ and $P_B = X B X'$.
+From @lem-invariance, we know that $X' P_A = X'$ and $X' P_B = X'$.
+
+Subtracting these two equations:
+$$
+X' (P_A - P_B) = 0
+$$
+Taking the transpose, we get $(P_A - P_B) X = 0$. This implies that the columns of the difference matrix $D = P_A - P_B$ are orthogonal to the columns of $X$ (i.e., $D \perp Col(X)$).
+
+However, by definition, the columns of $P_A$ and $P_B$ (and thus $D$) are linear combinations of the columns of $X$ (i.e., $D \in Col(X)$).
+
+The only matrix that lies *in* the column space of $X$ but is also *orthogonal* to the column space of $X$ is the zero matrix.
+Therefore:
+$$
+P_A - P_B = 0 \implies P_A = P_B
+$$
+:::
+
+----
+
+### An Explicit Expression
+
+When $X$ has rank $r < p$ (where $X$ is $n \times p$), we can derive the least squares estimator using partitioned matrices.
+
+Assume the first $r$ columns of $X$ are linearly independent. We can partition $X$ as:
+$$
+X = Q (R_1, R_2)
+$$
+where $Q$ is an $n \times r$ matrix with orthogonal columns ($Q'Q = I_r$), $R_1$ is an $r \times r$ non-singular matrix, and $R_2$ is $r \times (p-r)$.
+
+The normal equations are:
+$$
+X'X\beta = X'y \implies \begin{pmatrix} R_1' \\ R_2' \end{pmatrix} Q' Q (R_1, R_2) \beta = \begin{pmatrix} R_1' \\ R_2' \end{pmatrix} Q'y
+$$
+Simplifying ($Q'Q = I_r$):
+$$
+\begin{pmatrix} R_1'R_1 & R_1'R_2 \\ R_2'R_1 & R_2'R_2 \end{pmatrix} \beta = \begin{pmatrix} R_1'Q'y \\ R_2'Q'y \end{pmatrix}
+$$
+
+#### Constructing a Solution by Solving Normal Equations
+
+::: {.proof}
+One specific generalized inverse of $X'X$ can be found by focusing on the non-singular block $R_1'R_1$:
+$$
+(X'X)^- = \begin{pmatrix} (R_1'R_1)^{-1} & 0 \\ 0 & 0 \end{pmatrix}
+$$
+
+Using this generalized inverse, the estimator $\hat{\beta}$ becomes:
+$$
+\hat{\beta} = (X'X)^- X'y = \begin{pmatrix} (R_1'R_1)^{-1} & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} R_1'Q'y \\ R_2'Q'y \end{pmatrix}
+$$
+$$
+\hat{\beta} = \begin{pmatrix} (R_1'R_1)^{-1} R_1' Q'y \\ 0 \end{pmatrix} = \begin{pmatrix} R_1^{-1} Q'y \\ 0 \end{pmatrix}
+$$
+
+The fitted values are:
+$$
+\hat{y} = X\hat{\beta} = Q(R_1, R_2) \begin{pmatrix} R_1^{-1} Q'y \\ 0 \end{pmatrix} = Q R_1 R_1^{-1} Q'y = QQ'y
+$$
+This confirms that $\hat{y}$ is the projection of $y$ onto the column space of $Q$ (which is the same as the column space of $X$).
+:::
+
+#### Constructing a Solution by Solving Reparametrized $\beta$
+
+We can view the model as:
+$$
+y = Q(R_1, R_2)\beta + \epsilon = Qb + \epsilon
+$$
+where $b = R_1\beta_1 + R_2\beta_2$.
+
+Since the columns of $Q$ are orthogonal, the least squares estimate for $b$ is simply:
+$$
+\hat{b} = (Q'Q)^{-1}Q'y = Q'y
+$$
+
+To find $\beta$, we solve the underdetermined system:
+$$
+R_1\beta_1 + R_2\beta_2 = \hat{b} = Q'y
+$$
+
+::: {.proof}
+**Solution Strategy 1:**
+Set $\beta_2 = 0$. Then:
+$$
+R_1\beta_1 = Q'y \implies \hat{\beta}_1 = R_1^{-1}Q'y
+$$
+This yields the same result as the generalized inverse method above: $\hat{\beta} = \begin{pmatrix} R_1^{-1}Q'y \\ 0 \end{pmatrix}$.
+
+**Solution Strategy 2:**
+Using the generalized inverse of $R = (R_1, R_2)$:
+$$
+R^- = \begin{pmatrix} R_1^{-1} \\ 0 \end{pmatrix}
+$$
+$$
+\hat{\beta} = R^- Q'y = \begin{pmatrix} R_1^{-1}Q'y \\ 0 \end{pmatrix}
+$$
+This demonstrates that finding a solution to the normal equations using $(X'X)^-$ is equivalent to solving the reparameterized system $b = R\beta$.
+:::
+
+----
+
+
+
+
