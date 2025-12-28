@@ -1,7 +1,7 @@
 # sanitize list
-regexrepl.py lec3*.qmd \
-'(?m)^(?!\s*(?:[-*]|\d+\.)\s)(.+)\n(?!\s*\n)(\s*(?:[-*]|\d+\.)\s)' \
-'\1\n\n\2'
+# regexrepl.py lec3*.qmd \
+# '(?m)^(?!\s*(?:[-*]|\d+\.)\s)(.+)\n(?!\s*\n)(\s*(?:[-*]|\d+\.)\s)' \
+# '\1\n\n\2'
 
 # regexrepl.py lec3-mvn.qmd \
 # '(?m)^(?!\s*(?:[-*]|\d+\.)\s)(.+)\n(?!\s*\n)(\s*(?:[-*]|\d+\.)\s)' \
@@ -18,3 +18,6 @@ regexrepl.py lec3*.qmd \
 
 # change proof format
 #regexrepl.py lec3*.qmd '\:\:\:\s*\{\.proof\}' '::: {.callout-note collapse="true" icon="false" title="Proof"}'
+
+# render withou nocache
+quarto render lec3-mvn.qmd --execute-daemon 0 --no-cache --to html
