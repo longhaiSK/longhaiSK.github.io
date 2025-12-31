@@ -175,3 +175,361 @@ $$
 :::
 
 **Note:** These theorems require no assumption of normality.
+
+
+## Best Linear Unbiased Estimator (BLUE)
+
+::: {#thm-gauss-markov name="Gauss-Markov Theorem"}
+If $E(y)=X\beta$ and $\text{Var}(y)=\sigma^{2}I$, the least-squares estimators $\hat{\beta}_{j}, j=0,1,...,k$ have minimum variance among all linear unbiased estimators.
+:::
+
+::: {.proof}
+We consider a linear estimator $Ay$ of $\beta$ and seek the matrix $A$ for which $Ay$ is a minimum variance unbiased estimator.
+
+**1. Unbiasedness Condition:**
+In order for $Ay$ to be an unbiased estimator of $\beta$, we must have $E(Ay)=\beta$. Using the assumption $E(y)=X\beta$, this is expressed as:
+$$E(Ay) = A E(y) = AX\beta = \beta$$
+which implies the condition $AX=I_{k+1}$ since the relationship must hold for any $\beta$.
+
+**2. Minimizing Variance:**
+The covariance matrix for the estimator $Ay$ is:
+$$\text{Var}(Ay) = A \text{Var}(y) A' = A(\sigma^2 I) A' = \sigma^2 AA'$$
+We need to choose $A$ (subject to $AX=I$) so that the diagonal elements of $AA'$ are minimized.
+
+To relate $Ay$ to $\hat{\beta}=(X'X)^{-1}X'y$, we define $\hat{A} = (X'X)^{-1}X'$ and write $A = (A - \hat{A}) + \hat{A}$. Then:
+$$AA' = [(A - \hat{A}) + \hat{A}] [(A - \hat{A}) + \hat{A}]'$$
+Expanding this, the cross terms vanish because $(A - \hat{A})\hat{A}' = A\hat{A}' - \hat{A}\hat{A}'$.
+Note that $\hat{A}\hat{A}' = (X'X)^{-1}X'X(X'X)^{-1} = (X'X)^{-1}$.
+Also, $A\hat{A}' = A X (X'X)^{-1} = I (X'X)^{-1} = (X'X)^{-1}$ (since $AX=I$).
+Thus, $(A - \hat{A})\hat{A}' = 0$.
+
+The expansion simplifies to:
+$$AA' = (A - \hat{A})(A - \hat{A})' + \hat{A}\hat{A}'$$
+The matrix $(A - \hat{A})(A - \hat{A})'$ is positive semidefinite, meaning its diagonal elements are non-negative. To minimize the diagonal of $AA'$, we must set $A - \hat{A} = 0$, which implies $A = \hat{A}$.
+
+Thus, the minimum variance estimator is:
+$$Ay = (X'X)^{-1}X'y = \hat{\beta}$$
+:::
+
+### Notes on Gauss-Markov
+
+1.  **Distributional Generality:** The remarkable feature of the Gauss-Markov theorem is that it holds for *any* distribution of $y$; normality is not required. The only assumptions used are linearity ($E(y)=X\beta$) and homoscedasticity ($\text{Var}(y)=\sigma^2 I$).
+
+2.  **Extension to All Linear Combinations:** The theorem extends beyond just the parameter vector $\beta$ to any linear combination of the parameters.
+
+::: {#cor-linear-combo name="BLUE for All Linear Combinations"}
+If $E(y)=X\beta$ and $\text{Var}(y)=\sigma^{2}I$, the best linear unbiased estimator of the scalar $a'\beta$ is $a'\hat{\beta}$, where $\hat{\beta}$ is the least-squares estimator.
+:::
+
+::: {.proof}
+Let $\tilde{\beta} = Ay$ be any other linear unbiased estimator of $\beta$. The variance of the linear combination $a'\tilde{\beta}$ is:
+$$
+\frac{1}{\sigma^2}\text{Var}(a'\tilde{\beta}) = \frac{1}{\sigma^2}\text{Var}(a'Ay) = a'AA'a
+$$
+From the proof of the Gauss-Markov theorem, we established that $AA' = (A-\hat{A})(A-\hat{A})' + (X'X)^{-1}$ where $\hat{A} = (X'X)^{-1}X'$. Substituting this into the variance equation:
+$$
+a'AA'a = a'(A-\hat{A})(A-\hat{A})'a + a'(X'X)^{-1}a
+$$
+The term $a'(A-\hat{A})(A-\hat{A})'a$ is a quadratic form with a positive semidefinite matrix, so it is always non-negative. Therefore:
+$$
+a'AA'a \ge a'(X'X)^{-1}a = \frac{1}{\sigma^2}\text{Var}(a'\hat{\beta})
+$$
+The variance is minimized when $A=\hat{A}$ (specifically when the first term is zero), proving that $a'\hat{\beta}$ has the minimum variance among all linear unbiased estimators.
+:::
+
+3.  **Scaling Invariance:** The predictions made by the model are invariant to the scaling of the explanatory variables.
+
+::: {#thm-scaling name="Scaling Explanatory Variables"}
+If $x=(1,x_{1},...,x_{k})'$ and $z=(1,c_{1}x_{1},...,c_{k}x_{k})'$, then the fitted values are identical: $\hat{y} = \hat{\beta}'x = \hat{\beta}_{z}'z$.
+:::
+
+::: {.proof}
+Let $D = \text{diag}(1, c_1, ..., c_k)$ such that the design matrix is transformed to $Z = XD$. The LSE for the transformed data is:
+$$
+\begin{aligned}
+\hat{\beta}_z &= (Z'Z)^{-1}Z'y = [(XD)'(XD)]^{-1}(XD)'y \\
+&= D^{-1}(X'X)^{-1}(D')^{-1}D'X'y \\
+&= D^{-1}(X'X)^{-1}X'y = D^{-1}\hat{\beta}
+\end{aligned}
+$$
+. Then, the prediction is:
+$$
+\hat{\beta}_z' z = (D^{-1}\hat{\beta})' (Dx) = \hat{\beta}' (D^{-1})' D x = \hat{\beta}'x
+$$
+.
+:::
+
+#### Limitations: Restriction to Unbiased Estimators
+
+It is crucial to recognize that the Gauss-Markov theorem only guarantees optimality within the class of **linear** and **unbiased** estimators.
+
+* **Assumption Sensitivity:** If the assumptions of linearity ($E(y)=X\beta$) and homoscedasticity ($\text{Var}(y)=\sigma^2 I$) do not hold, $\hat{\beta}$ may be biased or may have a larger variance than other estimators.
+* **Unbiasedness Constraint:** The theorem does not compare $\hat{\beta}$ to biased estimators. It is possible for a biased estimator (e.g., shrinkage estimators) to have a smaller Mean Squared Error (MSE) than the BLUE by accepting some bias to significantly reduce variance. The LSE is only "best" (minimum variance) among those estimators that satisfy the unbiasedness constraint.
+
+
+## Estimator of Error Variance
+
+We estimate $\sigma^{2}$ by the residual mean square:
+
+::: {#def-s2 name="Residual Variance Estimator"}
+$$s^{2} = \frac{1}{n-k-1} \sum_{i=1}^{n}(y_{i}-x_{i}'\hat{\beta})^{2} = \frac{\text{SSE}}{n-k-1}$$
+where $\text{SSE} = (y-X\hat{\beta})'(y-X\hat{\beta})$.
+:::
+
+Alternatively, SSE can be written as:
+$$\text{SSE} = y'y - \hat{\beta}'X'y$$
+This is often useful for computation ($y'y$ is the total sum of squares of the raw data).
+
+### Unbiasedness of $s^2$
+
+::: {#thm-unbiased-s2 name="Unbiasedness of s-squared"}
+If $s^{2}$ is defined as above, and if $E(y)=X\beta$ and $\text{Var}(y)=\sigma^{2}I$, then $E(s^{2})=\sigma^{2}$.
+:::
+
+::: {.proof}
+We use the Hat Matrix $H = X(X'X)^{-1}X'$, which projects $y$ onto $\text{Col}(X)$. Thus, $\hat{y} = Hy$.
+The residuals are $y - \hat{y} = (I - H)y$. The Sum of Squared Errors is:
+$$\text{SSE} = \|(I-H)y\|^2 = y'(I-H)'(I-H)y$$
+Since $H$ is symmetric and idempotent, $(I-H)$ is also symmetric and idempotent. Thus:
+$$\text{SSE} = y'(I-H)y$$
+
+To find the expectation, we use the trace trick for quadratic forms: $E[y'Ay] = \text{tr}(A\text{Var}(y)) + E[y]'A E[y]$.
+$$
+\begin{aligned}
+E(\text{SSE}) &= E[y'(I-H)y] \\
+&= \text{tr}((I-H)\sigma^2 I) + (X\beta)'(I-H)(X\beta) \\
+&= \sigma^2 \text{tr}(I-H) + \beta'X'(I-H)X\beta
+\end{aligned}
+$$
+**Trace Term:** $\text{tr}(I_n - H) = \text{tr}(I_n) - \text{tr}(H) = n - (k+1)$, since $\text{tr}(H) = \text{tr}(X(X'X)^{-1}X') = \text{tr}((X'X)^{-1}X'X) = \text{tr}(I_{k+1}) = k+1$.
+
+**Non-centrality Term:** Since $HX = X$, we have $(I-H)X = 0$. Therefore, the second term vanishes: $\beta'X'(I-H)X\beta = 0$.
+
+Combining these:
+$$E(\text{SSE}) = \sigma^2(n - k - 1)$$
+Dividing by the degrees of freedom $(n-k-1)$, we get $E(s^2) = \sigma^2$.
+:::
+
+## Distributions under Normality
+
+If we add Assumption A5 ($y \sim N_n(X\beta, \sigma^2 I)$), we can derive the exact sampling distributions.
+
+::: {#cor-cov-beta name="Estimated Covariance of Beta"}
+An unbiased estimator of $\text{Cov}(\hat{\beta})$ is given by:
+$$\widehat{\text{Cov}}(\hat{\beta}) = s^{2}(X'X)^{-1}$$
+:::
+
+::: {#thm-sampling-dist name="Sampling Distributions"}
+Under assumptions A1-A5:
+
+1.  $\hat{\beta} \sim N_{k+1}(\beta, \sigma^{2}(X'X)^{-1})$.
+2.  $(n-k-1)s^{2}/\sigma^{2} \sim \chi^{2}(n-k-1)$.
+3.  $\hat{\beta}$ and $s^{2}$ are independent.
+:::
+
+::: {.proof}
+**Part (i):** Since $\hat{\beta} = (X'X)^{-1}X'y$ is a linear transformation of the normal vector $y$, it is also normally distributed. We already established its mean and variance in @thm-unbiased and @thm-covariance.
+
+**Part (ii):** We showed $\text{SSE} = y'(I-H)y$. Since $(I-H)$ is idempotent with rank $n-k-1$, and $(I-H)X\beta = 0$, by the theory of quadratic forms in normal variables, $\text{SSE}/\sigma^2 \sim \chi^2(n-k-1)$.
+
+**Part (iii):** $\hat{\beta}$ depends on $Hy$ (or $X'y$), while $s^2$ depends on $(I-H)y$. Since $H(I-H) = H - H^2 = 0$, the linear forms defining the estimator and the residuals are orthogonal. For normal vectors, zero covariance implies independence.
+:::
+
+## Maximum Likelihood Estimator (MLE)
+
+::: {#thm-mle name="MLE for Linear Regression"}
+If $y \sim N_n(X\beta, \sigma^2 I)$, the Maximum Likelihood Estimators are:
+$$
+\hat{\beta}_{\text{MLE}} = (X'X)^{-1}X'y
+$$
+$$
+\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}(y - X\hat{\beta})'(y - X\hat{\beta}) = \frac{\text{SSE}}{n}
+$$
+:::
+
+::: {.proof}
+The log-likelihood function is:
+$$ \ln L(\beta, \sigma^2) = -\frac{n}{2}\ln(2\pi) - \frac{n}{2}\ln(\sigma^2) - \frac{1}{2\sigma^2}(y - X\beta)'(y - X\beta) $$
+Maximizing this with respect to $\beta$ is equivalent to minimizing the quadratic term $(y - X\beta)'(y - X\beta)$, which yields the Least Squares Estimator.
+Differentiating with respect to $\sigma^2$ and setting to zero yields $\hat{\sigma}^2 = \text{SSE}/n$.
+:::
+
+**Note:** The MLE for $\sigma^2$ is biased (denominator $n$), whereas $s^2$ is unbiased (denominator $n-k-1$).
+
+## Linear Models in Centered Form
+
+The regression model can be written in a centered form by subtracting the means of the explanatory variables:
+$$y_{i}=\alpha+\beta_{1}(x_{i1}-\overline{x}_{1})+\beta_{2}(x_{i2}-\overline{x}_{2})+\cdot\cdot\cdot+\beta_{k}(x_{ik}-\overline{x}_{k})+e_{i}$$
+for $i=1,...,n$, where the intercept term is adjusted:
+$$\alpha=\beta_{0}+\beta_{1}\overline{x}_{1}+\beta_{2}\overline{x}_{2}+\cdot\cdot\cdot+\beta_{k}\overline{x}_{k}$$
+and $\overline{x}_{j}=\frac{1}{n}\sum_{i=1}^{n}x_{ij}$.
+
+### Matrix Formulation
+
+In matrix form, the equivalence between the original model and the centered model is:
+$$y = X\beta + e = (j_n, X_c)\begin{pmatrix} \alpha \\ \beta_{1} \end{pmatrix} + e$$
+where $\beta_{1}=(\beta_{1},...,\beta_{k})^{T}$ represents the slope coefficients, and $X_c$ is the centered design matrix:
+$$X_c = (I - P_{j_n})X_1$$
+Here, $X_1$ consists of the original columns of $X$ excluding the intercept column.
+
+### Estimation in Centered Form
+
+Because the column space of the intercept $j_n$ is orthogonal to the columns of $X_c$ (since columns of $X_c$ sum to zero), the cross-product matrix becomes block diagonal:
+$$
+\begin{pmatrix} j_n' \\ X_c' \end{pmatrix} (j_n, X_c) = \begin{pmatrix} j_n'j_n & j_n'X_c \\ X_c'j_n & X_c'X_c \end{pmatrix} = \begin{pmatrix} n & 0 \\ 0 & X_c'X_c \end{pmatrix}
+$$
+
+::: {#thm-centered-estimators name="Centered Estimators"}
+The least squares estimators for the centered parameters are:
+$$
+\begin{pmatrix} \hat{\alpha} \\ \hat{\beta}_{1} \end{pmatrix} = \begin{pmatrix} n & 0 \\ 0 & X_c'X_c \end{pmatrix}^{-1} \begin{pmatrix} j_n'y \\ X_c'y \end{pmatrix} = \begin{pmatrix} \bar{y} \\ (X_c'X_c)^{-1}X_c'y \end{pmatrix}
+$$
+Thus:
+1.  $\hat{\alpha} = \bar{y}$ (The sample mean of $y$).
+2.  $\hat{\beta}_{1} = S_{xx}^{-1}S_{xy}$, using the sample covariance notations.
+:::
+
+Recovering the original intercept:
+$$ \hat{\beta}_0 = \hat{\alpha} - \hat{\beta}_1 \bar{x}_1 - \dots - \hat{\beta}_k \bar{x}_k = \bar{y} - \hat{\beta}_{1}'\bar{x} $$
+
+## Sum of Squares Decomposition
+
+We partition the total variation based on the orthogonal subspaces.
+
+::: {#def-ss-components name="Sum of Squares Components"}
+The total variation is decomposed as $SST = SSR + SSE$.
+
+1.  **Total Sum of Squares (SST):** The squared length of the centered response vector.
+    $$SST = \|y - \bar{y}j_n\|^2 = \|(I - P_{j_n})y\|^2$$
+
+2.  **Regression Sum of Squares (SSR):** The variation explained by the regressors $X_c$.
+    $$SSR = \|\hat{y} - \bar{y}j_n\|^2 = \|P_{X_c}y\|^2 = \hat{\beta}_1' X_c' X_c \hat{\beta}_1$$
+
+3.  **Sum of Squared Errors (SSE):** The residual variation.
+    $$SSE = \|y - \hat{y}\|^2 = \|(I - P_{X})y\|^2$$
+:::
+
+### Geometry of the Decomposition
+
+The decomposition relies on the orthogonality of the subspaces:
+$$ \text{Col}(X) = \text{Col}(j_n) \oplus \text{Col}(X_c) $$
+The projection of $y$ onto $\text{Col}(X)$ is the sum of the projection onto the intercept (giving $\bar{y}j_n$) and the projection onto the centered variables (giving $X_c\hat{\beta}_1$).
+
+$$ \|y - \bar{y}j_n\|^2 = \|\hat{y} - \bar{y}j_n\|^2 + \|y - \hat{y}\|^2 $$
+
+## Coefficient of Determination ($R^2$)
+
+The $R^2$ statistic measures the proportion of total variation explained by the regression model.
+
+::: {#def-r2 name="R-Squared"}
+$$R^2 = \frac{SSR}{SST} = 1 - \frac{SSE}{SST}$$
+Since $0 \le SSE \le SST$, it follows that $0 \le R^2 \le 1$.
+:::
+
+In terms of the centered coefficients:
+$$R^2 = \frac{\hat{\beta}_1' X_c' X_c \hat{\beta}_1}{\sum (y_i - \bar{y})^2}$$
+
+### Adjusted $R^2$ ($R^2_a$)
+
+Standard $R^2$ always increases (or stays the same) as predictors are added, regardless of their value. The Adjusted $R^2$ penalizes for model complexity.
+
+::: {#def-adj-r2 name="Adjusted R-Squared"}
+$$R^2_a = 1 - \frac{SSE / (n - k - 1)}{SST / (n - 1)} = 1 - \frac{\text{MSE}}{s_y^2}$$
+Relationship to $R^2$:
+$$R^2_a = 1 - (1 - R^2) \frac{n-1}{n-k-1}$$
+:::
+
+### Expected Value of $R^2$
+
+If the true slope coefficients are zero ($\beta_1 = \dots = \beta_k = 0$), the expected value of $R^2$ is not zero due to mathematical constraints.
+
+1.  $E[SSE] = (n - k - 1)\sigma^2$.
+2.  $E[SST] \approx (n-1)\sigma^2$ (under the null hypothesis).
+
+Thus, under the null hypothesis:
+$$E[R^2] \approx \frac{k}{n-1}$$
+
+However, for the Adjusted $R^2$, under the null hypothesis:
+$$E[R^2_a] \approx 1 - \frac{\sigma^2}{\sigma^2} = 0$$
+
+This property makes $R^2_a$ a more appropriate metric for comparing models with different numbers of predictors, as it accounts for "overfitting" by penalizing the degrees of freedom consumed by the model.
+
+
+## Underfitting and Overfitting
+
+We consider the effects of omitting explanatory variables that should be included (underfitting) and including variables that should be excluded (overfitting).
+
+Suppose the true model is:
+$$y = X\beta + e = \begin{pmatrix} X_1 & X_2 \end{pmatrix} \begin{pmatrix} \beta_1 \\ \beta_2 \end{pmatrix} + e = X_1\beta_1 + X_2\beta_2 + e \quad (\dagger)$$
+where $\text{Var}(e) = \sigma^2 I$.
+
+* **Underfitting:** Leaving out $X_2\beta_2$ when $\beta_2 \neq 0$.
+* **Overfitting:** Including $X_2\beta_2$ when $\beta_2 = 0$.
+
+### Underfitting
+
+Suppose model $(\dagger)$ holds, but we fit the reduced model:
+$$y = X_1\beta_1^* + e^*$$
+The OLS estimator for this reduced model is $\hat{\beta}_1^* = (X_1^T X_1)^{-1}X_1^T y$.
+
+::: {#thm-underfitting name="Bias and Variance under Underfitting"}
+If we fit the reduced model when the full model $(\dagger)$ is true:
+
+1.  **Bias:** $E(\hat{\beta}_1^*) = \beta_1 + A\beta_2$, where $A = (X_1^T X_1)^{-1}X_1^T X_2$ is the alias matrix.
+2.  **Variance:** $\text{Var}(\hat{\beta}_1^*) = \sigma^2(X_1^T X_1)^{-1}$.
+:::
+
+::: {.proof}
+**Part (i):**
+$$
+\begin{aligned}
+E(\hat{\beta}_1^*) &= E[(X_1^T X_1)^{-1}X_1^T y] \\
+&= (X_1^T X_1)^{-1}X_1^T E(y) \\
+&= (X_1^T X_1)^{-1}X_1^T (X_1\beta_1 + X_2\beta_2) \\
+&= (X_1^T X_1)^{-1}X_1^T X_1\beta_1 + (X_1^T X_1)^{-1}X_1^T X_2\beta_2 \\
+&= \beta_1 + A\beta_2
+\end{aligned}
+$$
+Thus, $\hat{\beta}_1^*$ is biased unless $\beta_2 = 0$ or $X_1^T X_2 = 0$ (orthogonal design).
+
+**Part (ii):**
+$$
+\begin{aligned}
+\text{Var}(\hat{\beta}_1^*) &= \text{Var}[(X_1^T X_1)^{-1}X_1^T y] \\
+&= (X_1^T X_1)^{-1}X_1^T [\sigma^2 I] X_1 (X_1^T X_1)^{-1} \\
+&= \sigma^2 (X_1^T X_1)^{-1}
+\end{aligned}
+$$
+.
+:::
+
+### Overfitting
+
+Suppose the reduced model $y = X_1\beta_1^* + e$ is true (i.e., $\beta_2 = 0$), but we fit the full model $(\dagger)$.
+Since the full model includes the true model as a special case, the estimator $\hat{\beta}$ from the full model remains unbiased.
+
+However, fitting the extraneous variables affects the variance.
+
+::: {#thm-overfitting name="Variance Comparison"}
+Let $\hat{\beta}_1$ be the estimator from the full model and $\hat{\beta}_1^*$ be the estimator from the reduced model. Then:
+$$ \text{Var}(\hat{\beta}_1) - \text{Var}(\hat{\beta}_1^*) = \sigma^2 A B^{-1} A^T $$
+where $A = (X_1^T X_1)^{-1}X_1^T X_2$ and $B = X_2^T X_2 - X_2^T X_1 A$.
+Since $A B^{-1} A^T$ is positive semidefinite, $\text{Var}(\hat{\beta}_1) \ge \text{Var}(\hat{\beta}_1^*)$.
+:::
+
+::: {.proof}
+Using the inverse of a partitioned matrix, the top-left block of $(X^T X)^{-1}$ corresponding to $\beta_1$ is:
+$$ H^{11} = (X_1^T X_1)^{-1} + (X_1^T X_1)^{-1} X_1^T X_2 B^{-1} X_2^T X_1 (X_1^T X_1)^{-1} $$
+Since $\text{Var}(\hat{\beta}_1) = \sigma^2 H^{11}$ and $\text{Var}(\hat{\beta}_1^*) = \sigma^2 (X_1^T X_1)^{-1}$, the difference is the second term:
+$$ \text{Var}(\hat{\beta}_1) - \text{Var}(\hat{\beta}_1^*) = \sigma^2 A B^{-1} A^T $$
+.
+:::
+
+
+
+### Summary
+
+1.  **Underfitting:** Reduces variance but introduces bias (unless variables are orthogonal).
+2.  **Overfitting:** Keeps estimators unbiased but increases variance.
+
+The goal of model selection is to balance these two errors, adhering to the principle of **Occam's Razor**: "entities should not be multiplied beyond necessity".
