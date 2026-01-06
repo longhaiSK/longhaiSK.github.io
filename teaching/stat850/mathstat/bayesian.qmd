@@ -16,6 +16,7 @@ where $L(\theta; x)$ is the likelihood.
 ## Examples
 
 ### 1. Binomial-Beta
+
 * $X|\theta \sim \text{Bin}(n, \theta) \Rightarrow f(x|\theta) = \binom{n}{x} \theta^x (1-\theta)^{n-x}$
 * Prior $\theta \sim \text{Beta}(a, b) \Rightarrow \pi(\theta) \propto \theta^{a-1}(1-\theta)^{b-1}$
 
@@ -27,10 +28,12 @@ $$
 So, $\theta|x \sim \text{Beta}(a+x, b+n-x)$.
 
 **Moments:**
+
 * Mean: $E(\theta|x) = \frac{a+x}{a+b+n} \approx \frac{x}{n}$ (for small $n$)
 * Variance: $\text{Var}(\theta|x) = \frac{(a+x)(b+n-x)}{(a+b+n)^2(a+b+n+1)}$
 
 ### 2. Normal-Normal (Known Variance)
+
 * $X_1, \dots, X_n \sim N(\mu, \sigma^2)$ where $\sigma^2$ is known.
 * Prior $\mu \sim N(\mu_0, \sigma_0^2)$.
 
@@ -67,6 +70,7 @@ $$
 So, $d(x) = \text{Median of } \pi(\theta|x)$.
 
 ## 3. 0-1 Loss (Hypothesis Testing)
+
 * Loss is 1 if error, 0 if correct.
 * Testing $\Theta_0$ vs $\Theta_1$.
 * Bayes Rule: Choose class with highest posterior probability.
@@ -111,7 +115,7 @@ ggplot(df, aes(x, y)) +
 **Goal:** Find a minimax estimator for $\theta$ where $X \sim \text{Bin}(n, \theta)$.
 **Loss:** Squared Error $L(\theta, d) = (\theta - d)^2$.
 
-Strategy: Find a prior $\text{Beta}(a, b)$ such that the Bayes risk $R(\theta, d_{Bayes})$ is constant for all $\theta$. By Theorem 2.2 (Equalizer Rule), if an extended Bayes rule has constant risk, it is Minimax.
+Strategy: Find a prior $\text{Beta}(a, b)$ such that the Bayes risk $R(\theta, d_{\text{Bayes}})$ is constant for all $\theta$. By Theorem 2.2 (Equalizer Rule), if an extended Bayes rule has constant risk, it is Minimax.
 
 The Bayes estimator is $d(x) = \frac{a+x}{a+b+n}$.
 The risk is:
@@ -131,7 +135,7 @@ $$
 
 **Minimax Estimator:**
 $$
-d_{minimax}(x) = \frac{x + \sqrt{n}/2}{n + \sqrt{n}}
+d_{\text{minimax}}(x) = \frac{x + \sqrt{n}/2}{n + \sqrt{n}}
 $$
 
 ```{r}
@@ -198,6 +202,7 @@ $$
 
 ## Baseball Example (Efron & Morris)
 We observe batting averages for $p=18$ players.
+
 * MLE: Individual batting averages.
 * JS: Shrinks individual averages toward the global average.
 
@@ -244,6 +249,7 @@ If $X_i \sim N(\mu_i, 1)$ and $\mu_i \sim N(0, \tau^2)$, then marginally $X_i \s
 
 ## Hierarchical Models
 We assume a multistage structure:
+
 1.  Data model: $X|\theta \sim f(x|\theta)$
 2.  Parameter model: $\theta|\lambda \sim \pi(\theta|\lambda)$
 3.  Hyperparameter model: $\lambda \sim h(\lambda)$
@@ -253,11 +259,13 @@ Since analytical solutions are often impossible, we use **Markov Chain Monte Car
 
 ### Gibbs Sampling
 To sample from the joint posterior $f(\theta, \lambda | x)$, we sample iteratively from the full conditional distributions:
+
 1.  Draw $\theta^{(k+1)} \sim f(\theta | \lambda^{(k)}, x)$
 2.  Draw $\lambda^{(k+1)} \sim f(\lambda | \theta^{(k+1)}, x)$
 
 ### Metropolis-Hastings
 If a conditional distribution is hard to sample from directly:
+
 1.  Propose $\theta^*$ from a proposal density $q(\theta^* | \theta^{(t)})$.
 2.  Calculate acceptance ratio $\alpha = \min \left( 1, \frac{f(\theta^*|x)q(\theta^{(t)}|\theta^*)}{f(\theta^{(t)}|x)q(\theta^*|\theta^{(t)})} \right)$.
 3.  Accept $\theta^*$ with probability $\alpha$.
