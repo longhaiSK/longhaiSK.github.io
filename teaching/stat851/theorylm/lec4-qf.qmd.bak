@@ -10,16 +10,16 @@ title: "Distribution of Quadratic Forms"
 library(pdftools)
 library(magick)
 
-# Define path to PDF
+# Define Path to PDF
 pdf_path <- "../Lec40-quadratic-form.pdf"
 img_dir <- "lec40_images"
 
-# Create image directory
+# Create Image Directory
 if (!dir.exists(img_dir)) {
   dir.create(img_dir)
 }
 
-# Helper function to extract and crop a specific page
+# Helper Function to Extract and Crop a Specific Page
 extract_page_image <- function(page_num, filename, geometry = "1200x800+0+200", force = FALSE) {
   target_file <- file.path(img_dir, filename)
   
@@ -105,10 +105,10 @@ Sigma <- diag(2) * sigma_val^2
 mu_orig <- c(5, 6)      # Original Mean
 y_orig  <- c(7, 5)      # Updated Point y
 
-# Generate 100 points from N(mu, I)
+# Generate 100 Points from N(mu, I)
 data_orig <- mvrnorm(n, mu_orig, Sigma)
 
-# Define rotation angles
+# Define Rotation Angles
 angles <- c(0, 70, 180)
 
 # --- 2. Process Data for Each Angle ---
@@ -142,7 +142,7 @@ all_points  <- do.call(rbind, points_list)
 all_vectors <- do.call(rbind, vectors_list)
 
 # --- 3. Create Circle Data ---
-# Radius is the length of mu
+# Radius Is the Length of Mu
 radius_mu <- sqrt(sum(mu_orig^2))
 circle_data <- data.frame(
   x0 = 0, y0 = 0, r = radius_mu
@@ -404,12 +404,12 @@ sigma <- 1
 
 # --- Data Generation ---
 
-# Case 1: i.i.d. Case (Common Mean)
+# Case 1: I.i.d. Case (common Mean)
 mu_iid <- rep(3, n)
 y_iid <- mu_iid + rnorm(n, 0, sigma)
 
-# Case 2: Regression Case (Sorted Mean)
-# mu_i is sampled from N(3, sd=3) and sorted
+# Case 2: Regression Case (sorted Mean)
+# Mu_i Is Sampled from N(3, Sd=3) and Sorted
 mu_reg <- sort(rnorm(n, 3, 3)) 
 y_reg <- mu_reg + rnorm(n, 0, sigma)
 
@@ -429,7 +429,7 @@ df_reg <- data.frame(
   type = "Regression Case (Sorted Mean)"
 )
 
-# Determine common Y limits for comparison across both plots
+# Determine Common Y Limits for Comparison Across Both Plots
 y_min <- min(c(df_iid$y, df_reg$y, df_iid$mu, df_reg$mu)) - 1
 y_max <- max(c(df_iid$y, df_reg$y, df_iid$mu, df_reg$mu)) + 1
 y_lims <- c(y_min, y_max)
@@ -714,7 +714,7 @@ lambda <- 4     # Non-centrality parameter (lambda = 1/2 * ||mu||^2)
 x_limit <- 25   # X-axis range
 j_values <- 0:15 # Sequence of J = 0, 1, 2...
 
-# Generate data for the mixture components
+# Generate Data for the Mixture Components
 x <- seq(0, x_limit, length.out = 400)
 mixture_df <- do.call(rbind, lapply(j_values, function(j) {
   weight <- dpois(j, lambda)
@@ -726,8 +726,8 @@ mixture_df <- do.call(rbind, lapply(j_values, function(j) {
   )
 }))
 
-# Generate data for the true non-central chi-square
-# R uses ncp = ||mu||^2, which equals 2 * lambda
+# Generate Data for the True Non-central Chi-square
+# R Uses Ncp = ||mu||^2, Which Equals 2 * Lambda
 true_nc <- data.frame(
   x = x,
   y = dchisq(x, df = n, ncp = 2 * lambda)
@@ -1102,16 +1102,255 @@ Let $y \sim N_n(\mu, \sigma^2 I)$ and $y'y = \sum y'A_iy$. The quadratic forms $
 * $n = \sum r_i$.
 :::
 
-## Non-central F, t, and Beta distributions
 
-::: {#def-f-t-beta name="F, t, and Beta Distributions"}
 
-1. **F-Distribution:** If $U_1 \sim \chi^2(n_1, \lambda)$ and $U_2 \sim \chi^2(n_2)$ are independent, then $V = \frac{U_1/n_1}{U_2/n_2}$ follows a non-central F distribution.
-2. **t-Distribution:** If $W \sim N(\delta, 1)$ and $Y \sim \chi^2(m)$ are independent, then $T = \frac{W}{\sqrt{Y/m}}$ follows a non-central t distribution $t(m, \delta)$.
-3. **Beta-Distribution:** If $U_1 \sim \chi^2(n_1, \lambda)$ and $U_2 \sim \chi^2(n_2)$ are independent, then $B = \frac{U_1}{U_1 + U_2}$ follows a non-central Beta distribution with parameters $n_1/2, n_2/2$ and non-centrality $\lambda$.
+## Non-central Distributions Derived from Non-central $\chi^2$
+
+In the analysis of general linear models, we partition the **Total Sum of Squares (SST)** of the data into two independent components: the "Signal Sum of Squares" (explained by the model) and the "Noise Sum of Squares" (residual).
+
+Let us define two independent Chi-squared random variables:
+
+1.  **$X_1 \sim \chi^2(n_1, \lambda)$**: Represents the **Signal Sum of Squares**. It carries the non-centrality parameter $\lambda$, which measures the systematic deviation from the null hypothesis.
+2.  **$X_2 \sim \chi^2(n_2)$**: Represents the **Noise (Error) Sum of Squares (SSE)**. This is a central distribution, representing pure random error.
+
+We can visualize these components as segments of a line representing the Total Sum of Squares.
+
+```{tikz}
+%| label: fig-variance-partition
+%| fig-cap: "Partitioning of Total Sum of Squares. The axis marks the cumulative sums: $X_2$ (Noise) sums to SSE, and adding $X_1$ (Signal) sums to SST."
+%| echo: false
+%| fig-align: "center"
+%| out-extra: 'style="width: 78% !important;"'
+%| engine.opts:
+%|   extra.preamble: "\\usepackage{amssymb}"
+
+\begin{tikzpicture}[
+    scale=1,
+    transform shape,
+    >=latex,
+    font=\small
+]
+\usetikzlibrary{decorations.pathreplacing, calc}
+
+% Define Lengths
+\def\lenNoise{4}
+\def\lenSignal{6}
+\def\yBar{1.0} % Height of the bars to "leave 0" visible
+\def\yBrace{0.8}
+
+% Coordinates on Axis (y=0)
+\coordinate (O) at (0,0);
+\coordinate (P_SSE) at (\lenNoise, 0);
+\coordinate (P_SST) at (\lenNoise + \lenSignal, 0);
+
+% Coordinates for Bars (y=\yBar)
+\coordinate (Bar_Start) at (0, \yBar);
+\coordinate (Bar_Mid)   at (\lenNoise, \yBar);
+\coordinate (Bar_End)   at (\lenNoise + \lenSignal, \yBar);
+
+% --- 1. The Axis (Bottom) ---
+\draw[->, thick] (-0.5,0) -- (\lenNoise + \lenSignal + 1, 0);
+
+% Axis Ticks and Labels
+\draw[thick] (O) -- ++(0, -0.2) node[below] {\textbf{0}};
+\draw[thick] (P_SSE) -- ++(0, -0.2) node[below] {\textbf{SSE}};
+\draw[thick] (P_SST) -- ++(0, -0.2) node[below] {\textbf{SST}};
+
+% Dashed Drop Lines (connecting bars to axis values)
+\draw[dashed, gray] (Bar_Mid) -- (P_SSE);
+\draw[dashed, gray] (Bar_End) -- (P_SST);
+
+% --- 2. The Bars (Lifted Up) ---
+% Segment X2 (Noise) - Red
+\draw[ultra thick, red!70!black] (Bar_Start) -- (Bar_Mid);
+\node[above, red!70!black, font=\bfseries] at ($(Bar_Start)!0.5!(Bar_Mid)$) {$X_2$ (Noise)};
+
+% Segment X1 (Signal) - Blue
+\draw[ultra thick, blue!70!black] (Bar_Mid) -- (Bar_End);
+\node[above, blue!70!black, font=\bfseries] at ($(Bar_Mid)!0.5!(Bar_End)$) {$X_1$ (Signal)};
+
+% --- 3. Braces (Under the Bars) ---
+% Brace for X2
+\draw[decorate, decoration={brace, mirror, amplitude=6pt, raise=2pt}, thick, red!70!black] 
+    (0, \yBrace) -- (\lenNoise, \yBrace) 
+    node[midway, below=8pt] {$\sim \chi^2(n_2)$};
+
+% Brace for X1
+\draw[decorate, decoration={brace, mirror, amplitude=6pt, raise=2pt}, thick, blue!70!black] 
+    (\lenNoise, \yBrace) -- (\lenNoise + \lenSignal, \yBrace) 
+    node[midway, below=8pt] {$\sim \chi^2(n_1, \lambda)$};
+
+\end{tikzpicture}
+```
+
+Using these components, we derive four fundamental distributions used in statistical inference.
+
+### The Non-central F-distribution
+
+The **Non-central F-distribution** is the primary statistic used for hypothesis testing. It is defined as the ratio of the "Mean Square Signal" to the "Mean Square Noise".
+
+Physically, this statistic compares the density of the blue segment ($X_1/n_1$) to the density of the red segment ($X_2/n_2$). When the non-centrality parameter $\lambda$ is zero (the null hypothesis), this ratio follows the standard central F-distribution. However, as the true signal $\lambda$ increases, the numerator $X_1$ tends to grow larger, shifting the entire distribution to the right.
+
+::: {#def-noncentral-f}
+### Non-central F
+Let $X_1 \sim \chi^2(n_1, \lambda)$ and $X_2 \sim \chi^2(n_2)$ be independent. The random variable $V$ follows a **non-central F-distribution** $F(n_1, n_2, \lambda)$:
+$$V = \frac{X_1/n_1}{X_2/n_2}$$
 :::
 
-## Example: Inference of the mean of normal sample
+The probability density function is a Poisson mixture of central F densities. The weights follow a Poisson distribution, reflecting the probability that the non-centrality contributes an effective "bonus" of $2j$ degrees of freedom to the numerator.
+
+$$f_V(v) = \sum_{j=0}^{\infty} \frac{e^{-\lambda/2}(\lambda/2)^j}{j!} f_{F}\left(v; n_1+2j, n_2\right)$$
+
+**Expectation:** (for $n_2 > 2$):
+    $$E[V] = \frac{n_2(n_1 + \lambda)}{n_1(n_2 - 2)}$$
+The mean of the distribution increases linearly with $\lambda$:
+
+
+```{r}
+#| label: fig-nc-f
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Densities of Non-Central F ($n_1=5, n_2=20$) for varying $\\lambda$."
+
+library(ggplot2)
+x_f <- seq(0, 6, length.out = 300)
+df_list <- lapply(c(0, 5, 10), function(l) {
+  data.frame(x = x_f, y = df(x_f, 5, 20, ncp = l), lambda = as.factor(l))
+})
+plot_data <- do.call(rbind, df_list)
+
+ggplot(plot_data, aes(x, y, color = lambda)) + geom_line(linewidth=1) +
+  labs(x="Value", y="Density") + theme_minimal()
+```
+
+### Type I Non-central Beta Distribution
+
+The **Type I Non-central Beta distribution** models the proportion of the **Total Sum of Squares (SST)** that is attributable to the signal. In linear regression, this statistic is identical to the Coefficient of Determination, $R^2$.
+
+Referring to the diagram, this variable represents the length of the blue segment ($X_1$) divided by the total length of the stick ($\text{SST} = X_1 + X_2$). As the signal sum of squares $X_1$ increases (due to higher $\lambda$), it dominates the total sum, causing the probability mass to concentrate near 1.
+
+::: {#def-noncentral-beta1}
+### Type I Non-central Beta
+The random variable $B_I$ follows a **Type I non-central Beta distribution** $Beta_I(n_1/2, n_2/2, \lambda)$:
+$$B_I = \frac{X_1}{X_1 + X_2}$$
+:::
+
+Like the non-central F, the density is a Poisson mixture. Here, the non-centrality increments the first shape parameter ($\alpha$), pushing the mean toward 1.
+
+$$f_{B_I}(x) = \sum_{j=0}^{\infty} \frac{e^{-\lambda/2}(\lambda/2)^j}{j!} f_{\text{Beta}}\left(x; \frac{n_1}{2}+j, \frac{n_2}{2}\right)$$
+
+**Expectation:**
+
+* **Exact Mean** (using $_1F_1$ confluent hypergeometric function):
+    $$E[B_I] = e^{-\lambda/2} \frac{n_1}{n_1+n_2} \,_1F_1\left(\frac{n_1}{2}+1; \frac{n_1+n_2}{2}+1; \frac{\lambda}{2}\right)$$
+
+* **Approximate Mean:**
+    $$E[B_I] \approx \frac{n_1 + \lambda}{n_1 + n_2 + \lambda}$$
+
+```{r}
+#| label: fig-nc-beta1
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Densities of Type I Beta ($R^2$) for varying $\\lambda$."
+
+x_b <- seq(0, 1, length.out = 300)
+df_list <- lapply(c(0, 5, 10), function(l) {
+  data.frame(x = x_b, y = dbeta(x_b, 2.5, 10, ncp = l), lambda = as.factor(l))
+})
+plot_data <- do.call(rbind, df_list)
+
+ggplot(plot_data, aes(x, y, color = lambda)) + geom_line(linewidth=1) +
+  labs(x="Value", y="Density") + theme_minimal()
+```
+
+### Type II Non-central Beta Distribution
+
+The **Type II Non-central Beta distribution** describes the complementary proportion: the fraction of the **Total Sum of Squares (SST)** that remains unexplained (the noise). In regression terms, this corresponds to the ratio $\text{SSE}/\text{SST}$.
+
+Referring to the diagram, this variable is the length of the red segment ($X_2$) divided by the total stick length. As the signal $\lambda$ increases, the *relative* contribution of the fixed noise sum ($X_2$) diminishes, even though the absolute amount of noise stays constant. This causes the distribution's mass to shift toward 0.
+
+::: {#def-noncentral-beta2}
+### Type II Non-central Beta
+The random variable $B_{II}$ follows a **Type II non-central Beta distribution**:
+$$B_{II} = \frac{X_2}{X_1 + X_2} = 1 - B_I$$
+:::
+
+In this mixture representation, the Poisson weights affect the *second* shape parameter ($\beta$) of the component Beta densities. This reflects that the non-centrality exists in the denominator (SST) but not in the numerator (SSE).
+
+$$f_{B_{II}}(x) = \sum_{j=0}^{\infty} \frac{e^{-\lambda/2}(\lambda/2)^j}{j!} f_{\text{Beta}}\left(x; \frac{n_2}{2}, \frac{n_1}{2}+j\right)$$
+
+**Expectation:**
+
+* **Exact Mean:**
+    $$E[B_{II}] = e^{-\lambda/2} \frac{n_2}{n_1+n_2} \,_1F_1\left(\frac{n_1}{2}; \frac{n_1+n_2}{2}+1; \frac{\lambda}{2}\right)$$
+
+* **Approximate Mean:**
+    $$E[B_{II}] \approx \frac{n_2}{n_1 + n_2 + \lambda}$$
+
+```{r}
+#| label: fig-nc-beta2
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Densities of Type II Beta ($SSE/SST$) for varying $\\lambda$."
+
+x_b <- seq(0, 1, length.out = 300)
+df_list <- lapply(c(0, 5, 10), function(l) {
+  data.frame(x = x_b, y = dbeta(1-x_b, 2.5, 10, ncp = l), lambda = as.factor(l))
+})
+plot_data <- do.call(rbind, df_list)
+
+ggplot(plot_data, aes(x, y, color = lambda)) + geom_line(linewidth=1) +
+  labs(x="Value", y="Density") + theme_minimal()
+```
+
+### Scaled Type II Beta Distribution
+
+The **Scaled Type II Beta distribution** models the ratio of Mean Square Error ($\text{MSE}$) to Mean Square Total ($MST$).
+
+While the Type II Beta compares raw Sums of Squares, this statistic adjusts for the degrees of freedom ($n_1$ and $n_2$). This makes it a direct comparison of the *average squared error* to the *average squared total deviation*. Because $MST$ averages over $n_1+n_2$ degrees of freedom while $\text{MSE}$ averages over only $n_2$, the scaling factor $\frac{n_1+n_2}{n_2}$ is always greater than 1. Consequently, this distribution is supported on the interval $[0, \frac{n_1+n_2}{n_2}]$ rather than the standard unit interval $[0, 1]$.
+
+::: {#def-scaled-beta}
+### Scaled Type II Beta
+The statistic $S = \text{MSE}/MST$ follows a **Scaled Type II Beta distribution**:
+$$S = \frac{X_2/n_2}{(X_1+X_2)/(n_1+n_2)} = \left( \frac{n_1+n_2}{n_2} \right) B_{II}$$
+:::
+
+The density function is derived by linearly transforming the Type II Beta PDF.
+
+$$f_S(s) = \frac{n_2}{n_1+n_2} f_{B_{II}}\left( s \cdot \frac{n_2}{n_1+n_2} \right)$$
+
+**Expectation:**
+The mean is simply the scaled mean of the Type II Beta. As $\lambda$ increases, $\text{MSE}$ remains constant while $MST$ grows (due to the increasing signal in the denominator), causing the ratio to decrease.
+
+* **Exact Mean:**
+    $$E[S] = \left( \frac{n_1+n_2}{n_2} \right) E[B_{II}]$$
+
+* **Approximate Mean:**
+    $$E[S] \approx \frac{n_1+n_2}{n_1+n_2+\lambda}$$
+
+```{r}
+#| label: fig-scaled-beta
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Densities of Scaled Type II Beta ($MSE/MST$)."
+
+n1 <- 5; n2 <- 20
+scale_factor <- (n1 + n2) / n2
+x_s <- seq(0, scale_factor, length.out = 300)
+
+df_list <- lapply(c(0, 5, 10), function(l) {
+  # Map grid back to [0,1] for calculation
+  y_val <- (1/scale_factor) * dbeta(1 - (x_s/scale_factor), n1/2, n2/2, ncp = l)
+  y_val[x_s > scale_factor] <- 0
+  data.frame(x = x_s, y = y_val, lambda = as.factor(l))
+})
+plot_data <- do.call(rbind, df_list)
+
+ggplot(plot_data, aes(x, y, color = lambda)) + geom_line(linewidth=1) +
+  labs(x="Value", y="Density") + theme_minimal()
+```
+
+## Example: Inference of the Mean of Normal Sample
 
 Consider a random sample $y \sim N_n(\mu j_n, \sigma^2 I_n)$. We wish to test:
 
@@ -1145,7 +1384,7 @@ We use the projection matrix $P_{j_n} = \frac{1}{n}j_n j_n'$ and its complement 
 
 By Cochran's Theorem, because $P_{j_n}(I_n - P_{j_n}) = 0$, $SS_{\text{diff}}$ and $SSE_1$ are independent.
 
-### Distributions of three equivalent Statistics
+### Distributions of Three Equivalent Statistics
 
 Below are the explicit forms of the statistics used to compare $M_0$ and $M_1$:
 
@@ -1160,7 +1399,7 @@ Below are the explicit forms of the statistics used to compare $M_0$ and $M_1$:
 
 
 
-### Distributions under $M_1$ and $M_0$
+### Distributions Under $M_1$ and $M_0$
 
 Under the Full Model ($M_1$), these statistics follow **non-central** distributions because the mean of $y^*$ is $(\mu - \mu_0)j_n \neq 0$. Under the Reduced Model ($M_0$), these simplify to the **central** distributions familiar from introductory statistics.
 
