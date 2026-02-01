@@ -6,11 +6,12 @@ document.addEventListener("DOMContentLoaded", function() {
   // --- HELPER: FORMAT NUMBERS ---
   function formatLinkText(link) {
     let container = link.querySelector('.menu-text') || link;
-    
-    // Prevent double-formatting
     if (container.querySelector('.toc-num')) return false;
 
     const text = container.innerText;
+    // Safety Check: Ensure text exists
+    if (!text) return false;
+
     const match = text.match(/^([\d\w\.]+\.?)(\s+)(.*)/);
 
     if (match) {
@@ -28,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
-  // --- PART A: FORMAT CHAPTERS (Level 1) ---
+  // --- PART A: FORMAT CHAPTERS ---
   function formatChapters() {
     const items = document.querySelectorAll('#quarto-sidebar .sidebar-item');
     items.forEach(li => {
@@ -38,23 +39,17 @@ document.addEventListener("DOMContentLoaded", function() {
       if (link) {
         formatLinkText(link);
         
-        // COLLAPSE LOGIC
         if (toggleBtn) {
           link.classList.add('has-children');
-          
-          // Sync initial state from Quarto
           if (li.classList.contains('sidebar-item-collapsed')) {
              link.classList.add('collapsed');
           } else {
              link.classList.add('expanded');
           }
 
-          // Proxy Click
           if (!link.dataset.hasListener) {
             link.addEventListener('click', (e) => {
-               // STOP BUBBLING: This fixes the "Preface collapses everything" issue
-               e.stopPropagation();
-
+               e.stopPropagation(); 
                if (link.classList.contains('collapsed')) {
                    link.classList.remove('collapsed');
                    link.classList.add('expanded');
@@ -71,44 +66,35 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-  // --- PART B: INJECT PAGE TOC (Level 2+) ---
+  // --- PART B: INJECT PAGE TOC ---
   function moveToc() {
     const toc = document.querySelector('nav[role="doc-toc"]');
     const activeLink = document.querySelector('.sidebar-link.active');
 
     if (toc && activeLink) {
       const parentLi = activeLink.closest('.sidebar-item');
-      
       if (parentLi && !parentLi.querySelector('.injected-page-toc')) {
         const tocList = toc.querySelector('ul');
         if (tocList) {
             const clonedList = tocList.cloneNode(true);
             clonedList.className = 'injected-page-toc';
 
-            // Process Links
             const links = clonedList.querySelectorAll('a');
-            links.forEach(link => {
-               formatLinkText(link);
-            });
+            links.forEach(link => formatLinkText(link));
 
-            // Collapse Logic for Inner Items
             const parents = clonedList.querySelectorAll('li');
             parents.forEach(li => {
                 if (li.querySelector('ul')) { 
                     const link = li.querySelector('a');
                     const subList = li.querySelector('ul');
-                    
                     if (link && subList) {
                         link.classList.add('has-children');
-                        
-                        // CHANGED: Default to Collapsed (Hidden)
                         link.classList.add('collapsed'); 
                         subList.style.display = 'none';
 
                         if (!link.dataset.hasListener) {
                             link.addEventListener('click', (e) => {
-                                e.stopPropagation(); // Prevent parent triggers
-                                
+                                e.stopPropagation();
                                 if (subList.style.display === 'none') {
                                     subList.style.display = 'block';
                                     link.classList.remove('collapsed');
@@ -124,7 +110,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     }
                 }
             });
-
             parentLi.appendChild(clonedList);
             syncActiveState(toc, clonedList);
         }
@@ -144,13 +129,10 @@ document.addEventListener("DOMContentLoaded", function() {
         mutations.forEach(mutation => {
             if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
                 const originalLink = mutation.target;
-                const href = originalLink.getAttribute('href');
-                const injectedLink = linkMap[href];
+                const injectedLink = linkMap[originalLink.getAttribute('href')];
                 if (injectedLink) {
                     if (originalLink.classList.contains('active')) {
                         injectedLink.classList.add('active');
-                        
-                        // Optional: Auto-expand parent if active child is found
                         const parentUl = injectedLink.closest('ul');
                         if (parentUl && parentUl.style.display === 'none') {
                            parentUl.style.display = 'block';
@@ -167,18 +149,38 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     });
-
     originalToc.querySelectorAll('a').forEach(a => observer.observe(a, { attributes: true }));
   }
 
-  // --- EXECUTION ---
+  // --- PART D: SIDEBAR TOGGLE ---
+  function createSidebarToggle() {
+    if (document.getElementById('custom-sidebar-toggle')) return;
+
+    const btn = document.createElement("button");
+    btn.id = "custom-sidebar-toggle";
+    btn.innerHTML = '&#9776;'; // Hamburger Icon
+    btn.title = "Toggle Sidebar";
+    
+    // Insert specifically into body to ensure it's not buried
+    document.body.insertAdjacentElement('afterbegin', btn);
+
+    btn.addEventListener("click", function() {
+      document.body.classList.toggle("sidebar-closed");
+    });
+  }
+
+  // --- EXECUTION (Safer Order) ---
   function run() {
-    formatChapters();
-    moveToc();
-    const container = document.querySelector('#quarto-sidebar .sidebar-menu-container');
-    if (container) container.classList.add('loaded');
+    // 1. Create Button FIRST (So it exists even if other parts crash)
+    try { createSidebarToggle(); } catch(e) { console.error(e); }
+
+    // 2. Run Formatting (Wrapped in try/catch for safety)
+    try { formatChapters(); } catch(e) { console.error(e); }
+    try { moveToc(); } catch(e) { console.error(e); }
+    
+    document.querySelector('#quarto-sidebar .sidebar-menu-container')?.classList.add('loaded');
   }
 
   run();
-  setTimeout(run, 500);
+  setTimeout(run, 500); // Retry for slow loaders
 });
