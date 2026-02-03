@@ -1,57 +1,64 @@
 
-Instructions for Writing quarto Document 
+**Instructions for Writing quarto Documents**
 
 * Don't add yaml header.
-* Don't forget to add ``` at the end of code chunk.
-* The top header level is #. 
-* Delete the direct numbering like 3.1, or Chapter 1
-* Indent the text and sublists  of a list item such as:
-  
-1. Item 1
-   More discussion of Item 1
-2. Item 2
-   More discussion of Item 2
+* Always add 4 backticks ```` around qmd code
+* Don't use the direct numbering such as 3.1, or Chapter 1
+* Dont use direct numbering to make a list such as **1. Factor into Components:**. Instead, using auto numbering: 
+   1. **Factor into Components** \n
+   where \n means a newline
 
-* Put definitions/theorem/corrallary example in respective divisions in this format:
+* Always indent the text or sublists  of a list item such as:
+   
+   1. Item 1
+      More discussion of Item 1
+   2. Item 2
+      More discussion of Item 2
 
-::: {#thm-admissibility-unique}
-### Name of Theorem/Definition/Corollary
-Content of Theorem/Definition/Corollary
-:::
+* Put definitions/theorem/corrallary/proof/example/remark in respective divisions in this format:
 
-::: {#exm-admissibility-unique}
-### Name of Theorem/Definition/Corollary
-Content of Theorem/Definition/Corollary
-:::
+   ::: {#thm-admissibility-unique}
+   ### Name of Theorem/Definition/Corollary
+   Content of Theorem/Definition/Corollary
+   :::
 
+   ::: {#exm-admissibility-unique}
+   ### Name of Theorem/Definition/Corollary
+   Content of Theorem/Definition/Corollary
+   :::
 
-* The proof is put in proof division in this format:
-::: {.proof}
-:::
+   ::: {.proof}
+   :::
+
+* Don't place floating figures like table and figure inside divisions like theorem, definition, example, proof, etc.
 
 * Always add a blank line before and after making a list or a division.
 
 * Displayed math is put in \n$$ \n ... \n $$\n format where \n is a new line.
 
-* To make tikz figure in quarto, use this format:
+* To make tikz figure in quarto, use this format. Note that "%|" not "#|" inside tikz division. 
 
-```{tikz fig-pythagoras-proof}
-%| fig-cap: "Proof of Pythagorean Theorem using Area Scaling"
-%| echo: false
-%| fig-align: "center"
-%| out-extra: 'style="width: 80% !important;"'
-%| engine.opts:
-%|   extra.preamble: "\\usepackage{amssymb}"
+   ```{tikz}
+   %| label: fig-pythagoras-proof
+   %| fig-cap: "Proof of Pythagorean Theorem using Area Scaling"
+   %| echo: false
+   %| fig-align: "center"
+   %| out-extra: 'style="width: 80% !important;"'
+   %| engine.opts:
+   %|   extra.preamble: "\\usepackage{amssymb}"
 
-\begin{tikzpicture}
-plotting commands here
-\end{tikzpicture}
-```
+   \begin{tikzpicture}
+   plotting commands here
+   \end{tikzpicture}
+   ```
 
-* Specific instructions for making assignments:
-* 
-    - Solution is put in solution division in this format:
-    - 
+
+* In making plots with R, if the label/annotation/text contain math equation or symbol, always use latex2exp package with TeX wrapper for text with math symbols
+  
+**Specific instructions for making assignments:**
+
+* Solution is put in solution division in this format:
+  
     ::: {.sol}
     Content of solution
     :::
@@ -59,5 +66,3 @@ plotting commands here
     - Each question should be header level 2 (##).
 
 
-* Don't place floating figures like table and figure inside divisions like theorem, definition, example, proof, etc.
-* 
