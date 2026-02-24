@@ -766,52 +766,65 @@ $$
 To provide a numerical illustration of these derivations, the following R code overlays the three CDFs. Note that this floating figure chunk is placed outside the example division to satisfy formatting constraints.
 
 ```{r}
-#| label: fig-cdf-comparison
-#| fig-cap: "Comparison of the Exact, Asymptotic Normal, and Log-Normal Approximated CDFs of the sample variance."
+#| label: fig-cdf-comparison-multiple
+#| fig-cap: "Comparison of the Exact, Asymptotic Normal, and Log-Normal Approximated CDFs of the sample variance for n = 10 and n = 50."
 #| echo: true
 #| fig-align: "center"
+#| fig-width: 10
+#| fig-height: 5
 
-# Parameters
-n <- 10
-sigma2 <- 1
+# Set up plotting area for two plots side by side (1 row, 2 columns)
+par(mfrow = c(1, 2))
 
-# Sequence of x values for the plot
-x <- seq(0.01, 3, length.out = 300)
+# Create a function to avoid repeating the plotting code
+plot_cdfs <- function(n, sigma2 = 1) {
+  # Sequence of x values for the plot
+  x <- seq(0.01, 3, length.out = 300)
+  
+  # 1. Exact Chi-squared CDF
+  cdf_exact <- pchisq(n * x / sigma2, df = n - 1)
+  
+  # 2. Asymptotic Normal CDF
+  sd_norm <- sqrt(2 * sigma2^2 / n)
+  cdf_norm <- pnorm(x, mean = sigma2, sd = sd_norm)
+  
+  # 3. Log-Normal Approximation CDF
+  sd_log <- sqrt(2 / n)
+  cdf_log <- pnorm(log(x), mean = log(sigma2), sd = sd_log)
+  
+  # Plotting the CDFs
+  plot(x, cdf_exact, type = "l", col = "black", lwd = 2,
+       ylab = "Cumulative Probability", 
+       xlab = expression(hat(sigma)^2),
+       main = bquote(paste("CDFs of ", hat(sigma)^2, " (n = ", .(n), ", ", sigma^2, " = 1)")),
+       ylim = c(0, 1))
+  
+  # Add the normal approximation curve
+  lines(x, cdf_norm, col = "red", lwd = 2, lty = 2)
+  
+  # Add the log-normal approximation curve
+  lines(x, cdf_log, col = "blue", lwd = 2, lty = 3)
+  
+  # Add a legend
+  legend("bottomright",
+         legend = c("Exact (Chi-squared)", 
+                    "Normal Approx", 
+                    "Log-Normal Approx"),
+         col = c("black", "red", "blue"),
+         lwd = 2, 
+         lty = c(1, 2, 3),
+         bty = "n",
+         cex = 0.8) # Slightly smaller text to fit well in side-by-side view
+}
 
-# 1. Exact Chi-squared CDF
-cdf_exact <- pchisq(n * x / sigma2, df = n - 1)
+# Generate the plot for n = 10
+plot_cdfs(n = 10)
 
-# 2. Asymptotic Normal CDF
-sd_norm <- sqrt(2 * sigma2^2 / n)
-cdf_norm <- pnorm(x, mean = sigma2, sd = sd_norm)
+# Generate the plot for n = 50
+plot_cdfs(n = 50)
 
-# 3. Log-Normal Approximation CDF
-sd_log <- sqrt(2 / n)
-cdf_log <- pnorm(log(x), mean = log(sigma2), sd = sd_log)
-
-# Plotting the CDFs
-plot(x, cdf_exact, type = "l", col = "black", lwd = 2,
-     ylab = "Cumulative Probability", 
-     xlab = expression(hat(sigma)^2),
-     main = expression(paste("CDFs of ", hat(sigma)^2, " (n = 10, ", sigma^2, " = 1)")),
-     ylim = c(0, 1))
-
-# Add the normal approximation curve
-lines(x, cdf_norm, col = "red", lwd = 2, lty = 2)
-
-# Add the log-normal approximation curve
-lines(x, cdf_log, col = "blue", lwd = 2, lty = 3)
-
-# Add a legend
-legend("bottomright",
-       legend = c("Exact (Chi-squared)", 
-                  "Normal Approximation", 
-                  "Log-Normal Approximation"),
-       col = c("black", "red", "blue"),
-       lwd = 2, 
-       lty = c(1, 2, 3),
-       bty = "n")
-
+# Reset plotting parameters to default
+par(mfrow = c(1, 1))
 ```
 
 ## Asymptotic Theory of Maximized Likelihood
@@ -1180,7 +1193,7 @@ $$
 
 :::
 
-::: {.proof}
+:::: {.proof}
 
 1. **Taylor Expansion of Score Equation**
 
@@ -1191,8 +1204,7 @@ $$
    \mathbf{J}_n(\boldsymbol{\theta}) = -\nabla^2 \ell_n(\boldsymbol{\theta})
    $$
 
-   ::: {.callout-note appearance="simple"}
-   **The Linear Link (Score vs. Parameter Error)**
+   
    The fundamental approximation linking the random Score vector to the estimation error is:
    $$
    \underbrace{\mathbf{U}_n(\hat{\boldsymbol{\theta}}_n)}_{=\mathbf{0}} \approx \mathbf{U}_n(\boldsymbol{\theta}_0) - \mathbf{J}_n(\boldsymbol{\theta}_0) (\hat{\boldsymbol{\theta}}_n - \boldsymbol{\theta}_0)
@@ -1200,7 +1212,7 @@ $$
    $$
    \implies \quad \mathbf{U}_n(\boldsymbol{\theta}_0) \approx \mathbf{J}_n(\boldsymbol{\theta}_0) (\hat{\boldsymbol{\theta}}_n - \boldsymbol{\theta}_0)
    $$
-   :::
+
 
 2. **Scaling and Inversion**
 
@@ -1240,7 +1252,7 @@ $$
    \sqrt{n}(\hat{\boldsymbol{\theta}}_n - \boldsymbol{\theta}_0) \xrightarrow{d} N\left( \mathbf{0}, [\mathcal{I}_1(\boldsymbol{\theta}_0)]^{-1} \right)
    $$
 
-:::
+::::
 
 ```{r}
 #| label: fig-score-approx
@@ -1993,6 +2005,295 @@ From a statistical perspective, Adam can be viewed as an approximation of the Fi
 The most sophisticated application of this theory is **Natural Gradient Descent**. To handle large $p$, methods like **K-FAC (Kronecker-factored Approximate Curvature)** approximate the Fisher Information Matrix as a product of smaller matrices. This allows for a more "Hessian-like" update that accounts for correlations between parameters while remaining computationally efficient.
 
 :::
+
+### Example: High-diemensional Poisson Regression
+
+
+In Poisson regression, we model count data $y_i \in \{0, 1, 2, \dots\}$ given a vector of covariates $\mathbf{x}_i \in \mathbb{R}^p$. Assuming $y_i \sim \text{Poisson}(\lambda_i)$, the canonical log-link function connects the expected mean to the linear predictor:
+$$
+\lambda_i = \exp(\mathbf{x}_i^\top \boldsymbol{\beta})
+$$
+The goal of optimization is to find the parameter vector $\boldsymbol{\beta}$ that minimizes the negative log-likelihood. The gradient of this objective is $\mathbf{g} = \mathbf{X}^\top(\boldsymbol{\lambda} - \mathbf{y})$, and the true Fisher Information Matrix (FIM), which acts as the Hessian, is $\mathcal{I} = \mathbf{X}^\top \mathbf{W} \mathbf{X}$, where $\mathbf{W} = \text{diag}(\boldsymbol{\lambda})$.
+
+#### Data Generation Strategy
+
+To test these algorithms in a realistic, challenging environment, we simulate a high-dimensional dataset with significant collinearity:
+* **Dimensions:** $n = 5000$ observations and $p = 100$ features (plus an intercept).
+* **Collinearity:** The covariates $\mathbf{X}$ are drawn from a Multivariate Normal distribution where every pair of variables has a high correlation of $\rho = 0.8$. This ill-conditioned design matrix makes the curvature of the optimization landscape highly skewed, punishing methods that ignore the off-diagonal elements of the Fisher Information Matrix.
+* **True Parameters:** The underlying ground-truth vector $\boldsymbol{\beta}^*$ is sparse. Only the intercept and the first three predictors are active: $\boldsymbol{\beta}^* = (0.5, -0.5, 0.3, -0.2, 0, \dots, 0)^\top$. 
+
+#### Algorithm Tuning and Hyperparameters
+
+All stochastic methods attempt to approximate the optimal Newton step $\boldsymbol{\beta}^{(t+1)} = \boldsymbol{\beta}^{(t)} - \eta \mathcal{H}^{-1} \mathbf{g}$. They are compared against a baseline deterministic Newton-Raphson approach. The specific tuning parameters for this experiment are:
+
+1. **Naive Newton-Raphson (NR)**
+    * **Mechanism:** Computes the exact gradient and the exact full $p \times p$ FIM using the entire dataset at every step. 
+    * **Curvature ($\mathcal{H}$):** $\mathcal{I}_{full} = \mathbf{X}^\top \text{diag}(\boldsymbol{\lambda}) \mathbf{X}$.
+    * **Settings:** Full batch ($n=5000$), Step size = 1.0 (standard Newton step), Max iterations = 10.
+2. **Diagonal Natural SGD (DSGD)**
+    * **Mechanism:** Abandons the off-diagonal elements of the FIM to achieve $\mathcal{O}(p)$ inversion speed. It computes only the diagonal elements using a mini-batch and smooths them via an Exponential Moving Average (EMA).
+    * **Curvature ($\mathcal{H}$):** $\mathcal{H}_{jj} = \sum_{i \in batch} x_{ij}^2 \lambda_i$.
+    * **Settings:** Batch size = 64, Learning Rate ($\eta$) = 0.05, EMA decay ($\rho$) = 0.95, Max iterations = 2500.
+3. **Full Matrix Natural SGD (F-NSGD)**
+    * **Mechanism:** Computes the exact FIM for a mini-batch and uses EMA to smooth it over time. It provides excellent directional guidance but requires a massive $\mathcal{O}(p^3)$ matrix inversion at every step.
+    * **Curvature ($\mathcal{H}$):** $\mathcal{I}_{batch} = \mathbf{X}_b^\top \text{diag}(\boldsymbol{\lambda}_b) \mathbf{X}_b$.
+    * **Settings:** Batch size = 64, Learning Rate ($\eta$) = 0.05, EMA decay ($\rho$) = 0.95, Max iterations = 1000 (fewer iterations due to extreme computational bottleneck per step).
+4. **Re-sampling Natural SGD (RS-NSGD)**
+    * **Mechanism:** Bypasses analytical derivatives for the FIM. It uses the identity $\mathcal{I} = \text{Cov}(\mathbf{g})$ by simulating "fake" target data $\mathbf{y}_{sim} \sim \text{Poisson}(\boldsymbol{\lambda})$ from the current model. It computes a simulated gradient $\mathbf{g}_{sim}$ and uses $\mathbf{g}_{sim}^2$ as a Monte Carlo estimate of the diagonal curvature.
+    * **Curvature ($\mathcal{H}$):** $\mathcal{H}_{jj} \approx g_{sim, j}^2$.
+    * **Settings:** Batch size = 64, Learning Rate ($\eta$) = 0.05, EMA decay ($\rho$) = 0.95, Max iterations = 2500.
+
+### Optimization Trajectories by Wall-Clock Time
+
+By plotting the parameter estimates against actual execution time (in seconds) rather than iteration count, we visualize the fundamental trade-off in high-dimensional optimization: the cost of accurate curvature calculation versus the speed of frequent, noisy updates.
+
+
+```{r}
+#| label: fig-poisson-optimization-time
+#| fig-cap: "Informal demonstration of parameter traces over wall-clock execution time for four optimization strategies ($n=5000, p=100$). Dashed lines represent the true parameter values. Inactive parameters (Beta4 to Beta13) are plotted in grey to demonstrate shrinkage and noise around zero."
+#| warning: false
+#| message: false
+
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(MASS)
+
+# --- 1. Data Generation ---
+generate_data <- function(n = 5000, p = 10, seed = 123) {
+  set.seed(seed)
+  Sigma <- matrix(0.8, nrow = p, ncol = p) 
+  diag(Sigma) <- 1
+  
+  X_raw <- mvrnorm(n, mu = rep(0, p), Sigma = Sigma)
+  X <- cbind(1, X_raw)
+  
+  true_beta <- c(0.5, -1, -0.5, 1, rep(0, p - 3))
+  lambda <- exp(X %*% true_beta)
+  y <- rpois(n, lambda)
+  list(X = X, y = y, true_beta = true_beta)
+}
+
+# --- 2. Naive Newton-Raphson (Full Batch) ---
+run_nr <- function(X, y, max_iter = 10) {
+  p <- ncol(X)
+  beta <- rep(0, p)
+  beta_trace <- matrix(NA, nrow = 0, ncol = p + 1)
+  
+  start_time <- Sys.time()
+  beta_trace <- rbind(beta_trace, c(beta, 0))
+  
+  for (i in 1:max_iter) {
+    lam <- exp(X %*% beta); lam <- pmin(lam, 1e10)
+    g <- as.vector(t(X) %*% (lam - y))
+    
+    H <- t(X * as.vector(lam)) %*% X 
+    step <- tryCatch(solve(H, g), error = function(e) g * 0.01)
+    beta <- beta - step*0.5
+    
+    cur_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
+    beta_trace <- rbind(beta_trace, c(beta, cur_time))
+    
+    if(max(abs(step)) < 1e-5) break
+  }
+  
+  df <- as.data.frame(beta_trace)
+  colnames(df) <- c(paste0("Beta", 0:(p-1)), "Time")
+  return(df)
+}
+
+# --- 3. Diagonal Natural SGD (DSGD) ---
+run_diag_ngd <- function(X, y, batch_size = 50, lr = 0.01, max_iter = 3500) {
+  n <- nrow(X); p <- ncol(X)
+  beta <- rep(0, p); S_diag <- rep(1, p) 
+  rho <- 0.95; epsilon <- 1e-4
+  
+  beta_trace <- matrix(NA, nrow = 0, ncol = p + 1)
+  start_time <- Sys.time()
+  beta_trace <- rbind(beta_trace, c(beta, 0))
+  
+  global_step <- 0; idx <- sample(n); current_idx_ptr <- 1
+  
+  while (global_step < max_iter) {
+    global_step <- global_step + 1
+    
+    if (current_idx_ptr + batch_size > n) {
+      idx <- sample(n); current_idx_ptr <- 1
+    }
+    
+    batch_indices <- idx[current_idx_ptr : (current_idx_ptr + batch_size - 1)]
+    current_idx_ptr <- current_idx_ptr + batch_size
+    
+    X_b <- X[batch_indices, , drop=FALSE]; y_b <- y[batch_indices]
+    
+    lam <- exp(X_b %*% beta); lam <- pmin(lam, 1e10)
+    g <- as.vector(t(X_b) %*% (lam - y_b))
+    F_diag <- colSums(X_b^2 * as.vector(lam))
+    S_diag <- rho * S_diag + (1 - rho) * F_diag
+    
+    beta <- beta - lr * (g / (S_diag + epsilon))
+    
+    if (global_step %% 50 == 0) {
+      cur_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
+      beta_trace <- rbind(beta_trace, c(beta, cur_time))
+    }
+  }
+  
+  df <- as.data.frame(beta_trace)
+  colnames(df) <- c(paste0("Beta", 0:(p-1)), "Time")
+  return(df)
+}
+
+# --- 4. Full Matrix Natural SGD (F-NSGD) ---
+run_full_ngd <- function(X, y, batch_size = 50, lr = 0.05, max_iter = 1500) {
+  n <- nrow(X); p <- ncol(X)
+  beta <- rep(0, p); F_mat <- diag(1, p)
+  rho <- 0.95; epsilon <- 1e-3
+  
+  beta_trace <- matrix(NA, nrow = 0, ncol = p + 1)
+  start_time <- Sys.time()
+  beta_trace <- rbind(beta_trace, c(beta, 0))
+  
+  global_step <- 0; idx <- sample(n); current_idx_ptr <- 1
+  
+  while (global_step < max_iter) {
+    global_step <- global_step + 1
+    
+    if (current_idx_ptr + batch_size > n) {
+      idx <- sample(n); current_idx_ptr <- 1
+    }
+    
+    batch_indices <- idx[current_idx_ptr : (current_idx_ptr + batch_size - 1)]
+    current_idx_ptr <- current_idx_ptr + batch_size
+    
+    X_b <- X[batch_indices, , drop=FALSE]; y_b <- y[batch_indices]
+    
+    lam <- exp(X_b %*% beta); lam <- pmin(lam, 1e10)
+    g <- as.vector(t(X_b) %*% (lam - y_b))
+    
+    F_batch <- t(X_b * as.vector(lam)) %*% X_b
+    F_mat <- rho * F_mat + (1 - rho) * F_batch
+    
+    step <- tryCatch(solve(F_mat + diag(epsilon, p), g), error=function(e) g*0.01)
+    beta <- beta - lr * step
+    
+    if (global_step %% 50 == 0) {
+      cur_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
+      beta_trace <- rbind(beta_trace, c(beta, cur_time))
+    }
+  }
+  
+  df <- as.data.frame(beta_trace)
+  colnames(df) <- c(paste0("Beta", 0:(p-1)), "Time")
+  return(df)
+}
+
+# --- 5. Re-sampling Natural SGD (RS-NSGD) ---
+run_resampling_ngd <- function(X, y, batch_size = 32, lr = 0.005, max_iter = 5000) {
+  n <- nrow(X); p <- ncol(X)
+  beta <- rep(0, p); S_diag <- rep(1, p) 
+  rho <- 0.95; epsilon <- 1e-4
+  
+  beta_trace <- matrix(NA, nrow = 0, ncol = p + 1)
+  start_time <- Sys.time()
+  beta_trace <- rbind(beta_trace, c(beta, 0))
+  
+  global_step <- 0; idx <- sample(n); current_idx_ptr <- 1
+  
+  while (global_step < max_iter) {
+    global_step <- global_step + 1
+    
+    if (current_idx_ptr + batch_size > n) {
+      idx <- sample(n); current_idx_ptr <- 1
+    }
+    
+    batch_idx <- idx[current_idx_ptr : (current_idx_ptr + batch_size - 1)]
+    current_idx_ptr <- current_idx_ptr + batch_size
+    
+    X_b <- X[batch_idx, , drop=FALSE]; y_b <- y[batch_idx] 
+    
+    lam <- exp(X_b %*% beta); lam <- pmin(lam, 1e10)
+    g_real <- as.vector(t(X_b) %*% (lam - y_b))
+    
+    y_sim <- rpois(length(lam), lam) 
+    g_sim <- as.vector(t(X_b) %*% (lam - y_sim))
+    I_monte_carlo <- g_sim^2 
+    
+    S_diag <- rho * S_diag + (1 - rho) * I_monte_carlo
+    beta <- beta - lr * (g_real / (S_diag + epsilon))
+    
+    if (global_step %% 50 == 0) {
+      cur_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
+      beta_trace <- rbind(beta_trace, c(beta, cur_time))
+    }
+  }
+  
+  df <- as.data.frame(beta_trace)
+  colnames(df) <- c(paste0("Beta", 0:(p-1)), "Time")
+  return(df)
+}
+
+# --- 6. Execution & Visualization ---
+p_val <- 100
+n_val <- 1000
+data <- generate_data(n = n_val, p = p_val)
+
+trace_nr <- run_nr(data$X, data$y, max_iter = 10)
+trace_nr$Method <- "1. Naive NR"
+
+trace_diag <- run_diag_ngd(data$X, data$y, batch_size = 50, lr = 0.01, max_iter = 3500)
+trace_diag$Method <- "2. Diagonal NSGD"
+
+trace_full <- run_full_ngd(data$X, data$y, batch_size = 50, lr = 0.05, max_iter = 1500)
+trace_full$Method <- "3. Full-Matrix NSGD"
+
+# Notice the very small learning rate (0.001) required for the re-sampling approach to converge stably
+trace_resample <- run_resampling_ngd(data$X, data$y, batch_size = 32, lr = 0.005, max_iter = 8000)
+trace_resample$Method <- "4. Re-sampling NSGD"
+
+# --- 7. Plotting Setup ---
+# Define the active and inactive parameters to plot
+active_params <- paste0("Beta", 0:3)
+zero_params <- paste0("Beta", 4:13)
+plot_params <- c(active_params, zero_params)
+
+# Combine and shape for plotting
+plot_data <- bind_rows(trace_nr, trace_diag, trace_full, trace_resample) %>%
+  pivot_longer(cols = starts_with("Beta"), names_to = "Parameter", values_to = "Value") %>%
+  filter(Parameter %in% plot_params)
+
+# Reorder factor levels so active betas appear first in the legend
+plot_data$Parameter <- factor(plot_data$Parameter, levels = plot_params)
+
+true_vals <- data.frame(
+  Parameter = factor(plot_params, levels = plot_params), 
+  TrueValue = c(data$true_beta[1:4], rep(0, 10))
+)
+
+# Assign distinct colors to the active parameters, and grey to the 10 zero parameters
+color_mapping <- setNames(
+  c(scales::hue_pal()(4), rep("#b3b3b3", 10)),
+  plot_params
+)
+
+ggplot(plot_data, aes(x = Time, y = Value, color = Parameter, group = Parameter)) +
+  geom_line(linewidth = 0.8, alpha = 0.85) +
+  geom_point(data = filter(plot_data, Method == "1. Naive NR"), size = 1.5) +
+  geom_hline(data = true_vals, aes(yintercept = TrueValue, color = Parameter), linetype = "dashed", alpha = 0.7) +
+  facet_wrap(~Method, scales = "free_x") +
+  scale_color_manual(values = color_mapping) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.spacing.x = unit(1.5, "lines"),      # Increase gap between horizontal plots
+    legend.position = "right",
+    legend.key.size = unit(0.4, "cm"),         # Shrink legend size
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 10)
+  ) +
+  labs(title = paste0("Optimization Trajectories by Time (n=", n_val, ", p=", p_val, ")"),
+       x = "Wall-Clock Time (Seconds)",
+       y = "Parameter Value")
+```
 
 ## Appendix: Derivation of Score and Information in Poisson Regression
 
