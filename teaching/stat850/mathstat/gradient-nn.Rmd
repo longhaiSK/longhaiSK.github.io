@@ -1,14 +1,25 @@
 ---
-title: "Propagation of Neural Networks"
+title: "Brief Introduction of Neural Networks"
 date: "2026-03-12"
-output: 
-  html_document:
-    number_sections: true
+format:
+  html:
+    number-sections: true
 ---
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 
+# Define the packages you need
+required_pkgs <- c("ggraph", "tidygraph", "knitr")
+
+# Find any that are missing
+missing_pkgs <- required_pkgs[!(required_pkgs %in% installed.packages()[, "Package"])]
+
+# Install missing packages if needed
+if (length(missing_pkgs) > 0) {
+  install.packages(missing_pkgs)
+}
+
+# Load them into the session
 library(ggraph)
 library(tidygraph)
 library(knitr)
@@ -20,7 +31,7 @@ library(knitr)
 
 In this architecture, we extend the standard Poisson GLM by introducing a hidden layer with $m$ units. This allows the model to learn non-linear combinations of the inputs before predicting the rate parameter $\lambda$.
 
-### 1. Mathematical Description
+### Mathematical Description
 
 The model assumes the response variable $y$ follows a Poisson distribution: $y \sim \text{Poisson}(\lambda)$.
 
@@ -30,7 +41,7 @@ The model assumes the response variable $y$ follows a Poisson distribution: $y \
 3.  **Output Layer:** $\lambda = \sum_{k=1}^{m} w_k a_k + b_2$
 4.  **Poisson Loss:** $L = \lambda - y \ln(\lambda)$
 
-```{r poisson_forward_graph, fig.width=10, fig.height=6, echo=FALSE}
+```{r poisson_forward_graph, fig.width=5, fig.height=4, out.width="100%",echo=FALSE}
 library(ggraph)
 library(tidygraph)
 
@@ -75,12 +86,12 @@ ggraph(net_fwd, layout = "manual", x = x, y = y) +
 
 ---
 
-### 2. Computational Gradient Graph
+### Computational Gradient Graph
 
 In the gradient network, we compute the partial derivatives. The gradient for the hidden weight $\beta_{ki}$ is:
 $$\frac{\partial L}{\partial \beta_{ki}} = x_i \cdot \exp(\eta_k) \cdot w_k \cdot \frac{\lambda - y}{\lambda}$$
 
-```{r poisson_nonlinear_graph, fig.width=10, fig.height=6, echo=FALSE}
+```{r poisson_nonlinear_graph, fig.width=5, fig.height=4, out.width="100%",echo=FALSE}
 # Using the same nodes for symmetry
 edges_back <- data.frame(
   from = c(1,1,1, 2,2,2, 3,3,3,  4,5,6,  7,8,9,  10),
@@ -167,7 +178,7 @@ ggplot(df, aes(x = x)) +
 ## Neural Network: Forward and Backward Computational Graphs
 
 
-### 1. The Forward Pass: Computing $L$ from $x$
+### The Forward Pass: Computing $L$ from $x$
 
 In the forward pass, information flows from the inputs to the loss. The edges represent the **parameters** (weights) and **functions** that transform the data.
 
@@ -182,7 +193,7 @@ For a single observation:
 
 4. **Loss:** $L = \frac{(y - \mu)^2}{2\sigma^2}$ (Gaussian Negative Log-Likelihood)
 
-```{r forward_graph, fig.width=6, fig.height=5, out.width="100%", echo=FALSE}
+```{r forward_graph, fig.width=5, fig.height=4, out.width="100%",echo=FALSE}
 nodes <- data.frame(
   id = 1:12,
   label = c("italic(x)[1]", "italic(x)[2]", "eta[1]", "eta[2]", "italic(h)[1]", "italic(h)[2]", 
@@ -220,7 +231,7 @@ ggraph(net_fwd, layout = "manual", x = x, y = y) +
 
 ---
 
-### 2. The Backward Pass: Gradient Network
+### The Backward Pass: Gradient Network
 
 In the gradient network, edges represent the **local derivatives**. The gradient of any node is the sum of the products of all paths leading to the loss.
 
