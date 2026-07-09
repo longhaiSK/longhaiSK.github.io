@@ -355,6 +355,11 @@
 #show figure: set block(breakable: true)
 #set enum(indent: 1em, body-indent: 0.75em, numbering: "[1]")
 #set list(indent: 1em, body-indent: 0.75em)
+#let color-link = rgb("#4f2fcd")
+#let color-ref = rgb("#1a1ad6")
+#show link: set text(fill: color-link)
+#show ref: set text(fill: color-ref)
+#show cite: set text(fill: color-ref)
 #import "@preview/fontawesome:0.5.0": *
 #let brand-color = (:)
 #let brand-color-background = (:)
