@@ -1,7 +1,10 @@
 ---
-title: "STAT 348 Sampling Techniques (Univ. of Saskatchewan, 2026-09)"
+title: "STAT 348 Sampling Techniques"
+subtitle: "Univ. of Saskatchewan, 2026-09" 
 engine: knitr
-format: profweb-html
+format: 
+  profweb-html: default
+  profweb-typst: default
 ---
 
 ## Description
@@ -25,7 +28,7 @@ Theory and applications of sampling from finite populations. Includes: simple ra
 
 Textbooks are not required, but you are advised to have one of the following two books:
 
-* **Recommended Text 1:** *Sampling: Design and Analysis*, 2nd Edition, by Sharon L. Lohr (Brooks/Cole). We will roughly cover materials in Chapters 1-6.
+* **Recommended Text 1:** [*Sampling: Design and Analysis*](https://shop.usask.ca/CourseSearch/?course[]=UOFS,202609,MATH,STAT348,01), 2nd Edition, by Sharon L. Lohr (Brooks/Cole). We will roughly cover materials in Chapters 1-6.
 * **Recommended Text 2:** *Elementary Survey Sampling*, 7th Edition, by Richard L. Scheaffer, William Mendenhall III, R. Lyman Ott, Kenneth G. Gerow (ISBN-13: 978-0-8400-5361-9). We will roughly cover materials in Chapters 1-9.
 
 * **Lecture Notes:** Available from a shared OneDrive folder with the link given on Canvas (the password is also released on the Canvas page). Assignment questions, solutions, and R code for demonstration are all in this folder.
@@ -48,23 +51,23 @@ We will use RStudio and R for this course.
 ::: {.cell-output-display}
 
 ```{=html}
-<div id="ubkhtrxcjv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#ubkhtrxcjv table {
+<div id="bbtwgbczjp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#bbtwgbczjp table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#ubkhtrxcjv thead, #ubkhtrxcjv tbody, #ubkhtrxcjv tfoot, #ubkhtrxcjv tr, #ubkhtrxcjv td, #ubkhtrxcjv th {
+#bbtwgbczjp thead, #bbtwgbczjp tbody, #bbtwgbczjp tfoot, #bbtwgbczjp tr, #bbtwgbczjp td, #bbtwgbczjp th {
   border-style: none;
 }
 
-#ubkhtrxcjv p {
+#bbtwgbczjp p {
   margin: 0;
   padding: 0;
 }
 
-#ubkhtrxcjv .gt_table {
+#bbtwgbczjp .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -90,12 +93,12 @@ We will use RStudio and R for this course.
   border-left-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_caption {
+#bbtwgbczjp .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#ubkhtrxcjv .gt_title {
+#bbtwgbczjp .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -107,7 +110,7 @@ We will use RStudio and R for this course.
   border-bottom-width: 0;
 }
 
-#ubkhtrxcjv .gt_subtitle {
+#bbtwgbczjp .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -119,7 +122,7 @@ We will use RStudio and R for this course.
   border-top-width: 0;
 }
 
-#ubkhtrxcjv .gt_heading {
+#bbtwgbczjp .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -131,13 +134,13 @@ We will use RStudio and R for this course.
   border-right-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_bottom_border {
+#bbtwgbczjp .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_col_headings {
+#bbtwgbczjp .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -152,7 +155,7 @@ We will use RStudio and R for this course.
   border-right-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_col_heading {
+#bbtwgbczjp .gt_col_heading {
   color: #333333;
   background-color: #F0F0F0;
   font-size: 100%;
@@ -172,7 +175,7 @@ We will use RStudio and R for this course.
   overflow-x: hidden;
 }
 
-#ubkhtrxcjv .gt_column_spanner_outer {
+#bbtwgbczjp .gt_column_spanner_outer {
   color: #333333;
   background-color: #F0F0F0;
   font-size: 100%;
@@ -184,15 +187,15 @@ We will use RStudio and R for this course.
   padding-right: 4px;
 }
 
-#ubkhtrxcjv .gt_column_spanner_outer:first-child {
+#bbtwgbczjp .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#ubkhtrxcjv .gt_column_spanner_outer:last-child {
+#bbtwgbczjp .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#ubkhtrxcjv .gt_column_spanner {
+#bbtwgbczjp .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -204,11 +207,11 @@ We will use RStudio and R for this course.
   width: 100%;
 }
 
-#ubkhtrxcjv .gt_spanner_row {
+#bbtwgbczjp .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#ubkhtrxcjv .gt_group_heading {
+#bbtwgbczjp .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -234,7 +237,7 @@ We will use RStudio and R for this course.
   text-align: left;
 }
 
-#ubkhtrxcjv .gt_empty_group_heading {
+#bbtwgbczjp .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -249,15 +252,15 @@ We will use RStudio and R for this course.
   vertical-align: middle;
 }
 
-#ubkhtrxcjv .gt_from_md > :first-child {
+#bbtwgbczjp .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#ubkhtrxcjv .gt_from_md > :last-child {
+#bbtwgbczjp .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#ubkhtrxcjv .gt_row {
+#bbtwgbczjp .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -276,7 +279,7 @@ We will use RStudio and R for this course.
   overflow-x: hidden;
 }
 
-#ubkhtrxcjv .gt_stub {
+#bbtwgbczjp .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -289,7 +292,7 @@ We will use RStudio and R for this course.
   padding-right: 5px;
 }
 
-#ubkhtrxcjv .gt_stub_row_group {
+#bbtwgbczjp .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -303,15 +306,15 @@ We will use RStudio and R for this course.
   vertical-align: top;
 }
 
-#ubkhtrxcjv .gt_row_group_first td {
+#bbtwgbczjp .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#ubkhtrxcjv .gt_row_group_first th {
+#bbtwgbczjp .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#ubkhtrxcjv .gt_summary_row {
+#bbtwgbczjp .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -321,16 +324,16 @@ We will use RStudio and R for this course.
   padding-right: 5px;
 }
 
-#ubkhtrxcjv .gt_first_summary_row {
+#bbtwgbczjp .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_first_summary_row.thick {
+#bbtwgbczjp .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#ubkhtrxcjv .gt_last_summary_row {
+#bbtwgbczjp .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -340,7 +343,7 @@ We will use RStudio and R for this course.
   border-bottom-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_grand_summary_row {
+#bbtwgbczjp .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -350,7 +353,7 @@ We will use RStudio and R for this course.
   padding-right: 5px;
 }
 
-#ubkhtrxcjv .gt_first_grand_summary_row {
+#bbtwgbczjp .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -360,7 +363,7 @@ We will use RStudio and R for this course.
   border-top-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_last_grand_summary_row_top {
+#bbtwgbczjp .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -370,11 +373,11 @@ We will use RStudio and R for this course.
   border-bottom-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_striped {
+#bbtwgbczjp .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#ubkhtrxcjv .gt_table_body {
+#bbtwgbczjp .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -383,7 +386,7 @@ We will use RStudio and R for this course.
   border-bottom-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_footnotes {
+#bbtwgbczjp .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -397,7 +400,7 @@ We will use RStudio and R for this course.
   border-right-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_footnote {
+#bbtwgbczjp .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -406,7 +409,7 @@ We will use RStudio and R for this course.
   padding-right: 5px;
 }
 
-#ubkhtrxcjv .gt_sourcenotes {
+#bbtwgbczjp .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -420,7 +423,7 @@ We will use RStudio and R for this course.
   border-right-color: #D3D3D3;
 }
 
-#ubkhtrxcjv .gt_sourcenote {
+#bbtwgbczjp .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -428,72 +431,72 @@ We will use RStudio and R for this course.
   padding-right: 5px;
 }
 
-#ubkhtrxcjv .gt_left {
+#bbtwgbczjp .gt_left {
   text-align: left;
 }
 
-#ubkhtrxcjv .gt_center {
+#bbtwgbczjp .gt_center {
   text-align: center;
 }
 
-#ubkhtrxcjv .gt_right {
+#bbtwgbczjp .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#ubkhtrxcjv .gt_font_normal {
+#bbtwgbczjp .gt_font_normal {
   font-weight: normal;
 }
 
-#ubkhtrxcjv .gt_font_bold {
+#bbtwgbczjp .gt_font_bold {
   font-weight: bold;
 }
 
-#ubkhtrxcjv .gt_font_italic {
+#bbtwgbczjp .gt_font_italic {
   font-style: italic;
 }
 
-#ubkhtrxcjv .gt_super {
+#bbtwgbczjp .gt_super {
   font-size: 65%;
 }
 
-#ubkhtrxcjv .gt_footnote_marks {
+#bbtwgbczjp .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#ubkhtrxcjv .gt_asterisk {
+#bbtwgbczjp .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#ubkhtrxcjv .gt_indent_1 {
+#bbtwgbczjp .gt_indent_1 {
   text-indent: 5px;
 }
 
-#ubkhtrxcjv .gt_indent_2 {
+#bbtwgbczjp .gt_indent_2 {
   text-indent: 10px;
 }
 
-#ubkhtrxcjv .gt_indent_3 {
+#bbtwgbczjp .gt_indent_3 {
   text-indent: 15px;
 }
 
-#ubkhtrxcjv .gt_indent_4 {
+#bbtwgbczjp .gt_indent_4 {
   text-indent: 20px;
 }
 
-#ubkhtrxcjv .gt_indent_5 {
+#bbtwgbczjp .gt_indent_5 {
   text-indent: 25px;
 }
 
-#ubkhtrxcjv .katex-display {
+#bbtwgbczjp .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#ubkhtrxcjv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#bbtwgbczjp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -596,23 +599,23 @@ After completing this course, students are expected to grasp the following knowl
 ::: {.cell-output-display}
 
 ```{=html}
-<div id="aysgjzhyme" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#aysgjzhyme table {
+<div id="jdlrznyzwi" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#jdlrznyzwi table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#aysgjzhyme thead, #aysgjzhyme tbody, #aysgjzhyme tfoot, #aysgjzhyme tr, #aysgjzhyme td, #aysgjzhyme th {
+#jdlrznyzwi thead, #jdlrznyzwi tbody, #jdlrznyzwi tfoot, #jdlrznyzwi tr, #jdlrznyzwi td, #jdlrznyzwi th {
   border-style: none;
 }
 
-#aysgjzhyme p {
+#jdlrznyzwi p {
   margin: 0;
   padding: 0;
 }
 
-#aysgjzhyme .gt_table {
+#jdlrznyzwi .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -638,12 +641,12 @@ After completing this course, students are expected to grasp the following knowl
   border-left-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_caption {
+#jdlrznyzwi .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#aysgjzhyme .gt_title {
+#jdlrznyzwi .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -655,7 +658,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-width: 0;
 }
 
-#aysgjzhyme .gt_subtitle {
+#jdlrznyzwi .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -667,7 +670,7 @@ After completing this course, students are expected to grasp the following knowl
   border-top-width: 0;
 }
 
-#aysgjzhyme .gt_heading {
+#jdlrznyzwi .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -679,13 +682,13 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_bottom_border {
+#jdlrznyzwi .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_col_headings {
+#jdlrznyzwi .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -700,7 +703,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_col_heading {
+#jdlrznyzwi .gt_col_heading {
   color: #333333;
   background-color: #E0E0E0;
   font-size: 100%;
@@ -720,7 +723,7 @@ After completing this course, students are expected to grasp the following knowl
   overflow-x: hidden;
 }
 
-#aysgjzhyme .gt_column_spanner_outer {
+#jdlrznyzwi .gt_column_spanner_outer {
   color: #333333;
   background-color: #E0E0E0;
   font-size: 100%;
@@ -732,15 +735,15 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 4px;
 }
 
-#aysgjzhyme .gt_column_spanner_outer:first-child {
+#jdlrznyzwi .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#aysgjzhyme .gt_column_spanner_outer:last-child {
+#jdlrznyzwi .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#aysgjzhyme .gt_column_spanner {
+#jdlrznyzwi .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -752,11 +755,11 @@ After completing this course, students are expected to grasp the following knowl
   width: 100%;
 }
 
-#aysgjzhyme .gt_spanner_row {
+#jdlrznyzwi .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#aysgjzhyme .gt_group_heading {
+#jdlrznyzwi .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -782,7 +785,7 @@ After completing this course, students are expected to grasp the following knowl
   text-align: left;
 }
 
-#aysgjzhyme .gt_empty_group_heading {
+#jdlrznyzwi .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -797,15 +800,15 @@ After completing this course, students are expected to grasp the following knowl
   vertical-align: middle;
 }
 
-#aysgjzhyme .gt_from_md > :first-child {
+#jdlrznyzwi .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#aysgjzhyme .gt_from_md > :last-child {
+#jdlrznyzwi .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#aysgjzhyme .gt_row {
+#jdlrznyzwi .gt_row {
   padding-top: 5px;
   padding-bottom: 5px;
   padding-left: 5px;
@@ -824,7 +827,7 @@ After completing this course, students are expected to grasp the following knowl
   overflow-x: hidden;
 }
 
-#aysgjzhyme .gt_stub {
+#jdlrznyzwi .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -837,7 +840,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#aysgjzhyme .gt_stub_row_group {
+#jdlrznyzwi .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -851,15 +854,15 @@ After completing this course, students are expected to grasp the following knowl
   vertical-align: top;
 }
 
-#aysgjzhyme .gt_row_group_first td {
+#jdlrznyzwi .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#aysgjzhyme .gt_row_group_first th {
+#jdlrznyzwi .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#aysgjzhyme .gt_summary_row {
+#jdlrznyzwi .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -869,16 +872,16 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#aysgjzhyme .gt_first_summary_row {
+#jdlrznyzwi .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_first_summary_row.thick {
+#jdlrznyzwi .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#aysgjzhyme .gt_last_summary_row {
+#jdlrznyzwi .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -888,7 +891,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_grand_summary_row {
+#jdlrznyzwi .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -898,7 +901,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#aysgjzhyme .gt_first_grand_summary_row {
+#jdlrznyzwi .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -908,7 +911,7 @@ After completing this course, students are expected to grasp the following knowl
   border-top-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_last_grand_summary_row_top {
+#jdlrznyzwi .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -918,11 +921,11 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_striped {
+#jdlrznyzwi .gt_striped {
   background-color: #F5F5F5;
 }
 
-#aysgjzhyme .gt_table_body {
+#jdlrznyzwi .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -931,7 +934,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_footnotes {
+#jdlrznyzwi .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -945,7 +948,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_footnote {
+#jdlrznyzwi .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -954,7 +957,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#aysgjzhyme .gt_sourcenotes {
+#jdlrznyzwi .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -968,7 +971,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#aysgjzhyme .gt_sourcenote {
+#jdlrznyzwi .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -976,72 +979,72 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#aysgjzhyme .gt_left {
+#jdlrznyzwi .gt_left {
   text-align: left;
 }
 
-#aysgjzhyme .gt_center {
+#jdlrznyzwi .gt_center {
   text-align: center;
 }
 
-#aysgjzhyme .gt_right {
+#jdlrznyzwi .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#aysgjzhyme .gt_font_normal {
+#jdlrznyzwi .gt_font_normal {
   font-weight: normal;
 }
 
-#aysgjzhyme .gt_font_bold {
+#jdlrznyzwi .gt_font_bold {
   font-weight: bold;
 }
 
-#aysgjzhyme .gt_font_italic {
+#jdlrznyzwi .gt_font_italic {
   font-style: italic;
 }
 
-#aysgjzhyme .gt_super {
+#jdlrznyzwi .gt_super {
   font-size: 65%;
 }
 
-#aysgjzhyme .gt_footnote_marks {
+#jdlrznyzwi .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#aysgjzhyme .gt_asterisk {
+#jdlrznyzwi .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#aysgjzhyme .gt_indent_1 {
+#jdlrznyzwi .gt_indent_1 {
   text-indent: 5px;
 }
 
-#aysgjzhyme .gt_indent_2 {
+#jdlrznyzwi .gt_indent_2 {
   text-indent: 10px;
 }
 
-#aysgjzhyme .gt_indent_3 {
+#jdlrznyzwi .gt_indent_3 {
   text-indent: 15px;
 }
 
-#aysgjzhyme .gt_indent_4 {
+#jdlrznyzwi .gt_indent_4 {
   text-indent: 20px;
 }
 
-#aysgjzhyme .gt_indent_5 {
+#jdlrznyzwi .gt_indent_5 {
   text-indent: 25px;
 }
 
-#aysgjzhyme .katex-display {
+#jdlrznyzwi .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#aysgjzhyme div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#jdlrznyzwi div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
