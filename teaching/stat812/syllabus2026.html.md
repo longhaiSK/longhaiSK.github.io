@@ -1,7 +1,11 @@
 ---
 title: "STAT 812/420 Computational Statistics (Univ. of Saskatchewan, 2026-09)"
 engine: knitr
-format: profweb-html
+format: 
+  profweb-html: default
+  profweb-typst: default
+  
+
 ---
 
 ## Description
@@ -38,23 +42,23 @@ Computationally intensive methods have become widely used in statistical inferen
 ::: {.cell-output-display}
 
 ```{=html}
-<div id="oenhgqaghz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#oenhgqaghz table {
+<div id="druexajsdy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#druexajsdy table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#oenhgqaghz thead, #oenhgqaghz tbody, #oenhgqaghz tfoot, #oenhgqaghz tr, #oenhgqaghz td, #oenhgqaghz th {
+#druexajsdy thead, #druexajsdy tbody, #druexajsdy tfoot, #druexajsdy tr, #druexajsdy td, #druexajsdy th {
   border-style: none;
 }
 
-#oenhgqaghz p {
+#druexajsdy p {
   margin: 0;
   padding: 0;
 }
 
-#oenhgqaghz .gt_table {
+#druexajsdy .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -80,12 +84,12 @@ Computationally intensive methods have become widely used in statistical inferen
   border-left-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_caption {
+#druexajsdy .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#oenhgqaghz .gt_title {
+#druexajsdy .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -97,7 +101,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-bottom-width: 0;
 }
 
-#oenhgqaghz .gt_subtitle {
+#druexajsdy .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -109,7 +113,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-top-width: 0;
 }
 
-#oenhgqaghz .gt_heading {
+#druexajsdy .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -121,13 +125,13 @@ Computationally intensive methods have become widely used in statistical inferen
   border-right-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_bottom_border {
+#druexajsdy .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_col_headings {
+#druexajsdy .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -142,7 +146,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-right-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_col_heading {
+#druexajsdy .gt_col_heading {
   color: #333333;
   background-color: #F0F0F0;
   font-size: 100%;
@@ -162,7 +166,7 @@ Computationally intensive methods have become widely used in statistical inferen
   overflow-x: hidden;
 }
 
-#oenhgqaghz .gt_column_spanner_outer {
+#druexajsdy .gt_column_spanner_outer {
   color: #333333;
   background-color: #F0F0F0;
   font-size: 100%;
@@ -174,15 +178,15 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 4px;
 }
 
-#oenhgqaghz .gt_column_spanner_outer:first-child {
+#druexajsdy .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#oenhgqaghz .gt_column_spanner_outer:last-child {
+#druexajsdy .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#oenhgqaghz .gt_column_spanner {
+#druexajsdy .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -194,11 +198,11 @@ Computationally intensive methods have become widely used in statistical inferen
   width: 100%;
 }
 
-#oenhgqaghz .gt_spanner_row {
+#druexajsdy .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#oenhgqaghz .gt_group_heading {
+#druexajsdy .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -224,7 +228,7 @@ Computationally intensive methods have become widely used in statistical inferen
   text-align: left;
 }
 
-#oenhgqaghz .gt_empty_group_heading {
+#druexajsdy .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -239,15 +243,15 @@ Computationally intensive methods have become widely used in statistical inferen
   vertical-align: middle;
 }
 
-#oenhgqaghz .gt_from_md > :first-child {
+#druexajsdy .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#oenhgqaghz .gt_from_md > :last-child {
+#druexajsdy .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#oenhgqaghz .gt_row {
+#druexajsdy .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -266,7 +270,7 @@ Computationally intensive methods have become widely used in statistical inferen
   overflow-x: hidden;
 }
 
-#oenhgqaghz .gt_stub {
+#druexajsdy .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -279,7 +283,7 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 5px;
 }
 
-#oenhgqaghz .gt_stub_row_group {
+#druexajsdy .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -293,15 +297,15 @@ Computationally intensive methods have become widely used in statistical inferen
   vertical-align: top;
 }
 
-#oenhgqaghz .gt_row_group_first td {
+#druexajsdy .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#oenhgqaghz .gt_row_group_first th {
+#druexajsdy .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#oenhgqaghz .gt_summary_row {
+#druexajsdy .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -311,16 +315,16 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 5px;
 }
 
-#oenhgqaghz .gt_first_summary_row {
+#druexajsdy .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_first_summary_row.thick {
+#druexajsdy .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#oenhgqaghz .gt_last_summary_row {
+#druexajsdy .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -330,7 +334,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-bottom-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_grand_summary_row {
+#druexajsdy .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -340,7 +344,7 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 5px;
 }
 
-#oenhgqaghz .gt_first_grand_summary_row {
+#druexajsdy .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -350,7 +354,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-top-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_last_grand_summary_row_top {
+#druexajsdy .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -360,11 +364,11 @@ Computationally intensive methods have become widely used in statistical inferen
   border-bottom-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_striped {
+#druexajsdy .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#oenhgqaghz .gt_table_body {
+#druexajsdy .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -373,7 +377,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-bottom-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_footnotes {
+#druexajsdy .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -387,7 +391,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-right-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_footnote {
+#druexajsdy .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -396,7 +400,7 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 5px;
 }
 
-#oenhgqaghz .gt_sourcenotes {
+#druexajsdy .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -410,7 +414,7 @@ Computationally intensive methods have become widely used in statistical inferen
   border-right-color: #D3D3D3;
 }
 
-#oenhgqaghz .gt_sourcenote {
+#druexajsdy .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -418,72 +422,72 @@ Computationally intensive methods have become widely used in statistical inferen
   padding-right: 5px;
 }
 
-#oenhgqaghz .gt_left {
+#druexajsdy .gt_left {
   text-align: left;
 }
 
-#oenhgqaghz .gt_center {
+#druexajsdy .gt_center {
   text-align: center;
 }
 
-#oenhgqaghz .gt_right {
+#druexajsdy .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#oenhgqaghz .gt_font_normal {
+#druexajsdy .gt_font_normal {
   font-weight: normal;
 }
 
-#oenhgqaghz .gt_font_bold {
+#druexajsdy .gt_font_bold {
   font-weight: bold;
 }
 
-#oenhgqaghz .gt_font_italic {
+#druexajsdy .gt_font_italic {
   font-style: italic;
 }
 
-#oenhgqaghz .gt_super {
+#druexajsdy .gt_super {
   font-size: 65%;
 }
 
-#oenhgqaghz .gt_footnote_marks {
+#druexajsdy .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#oenhgqaghz .gt_asterisk {
+#druexajsdy .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#oenhgqaghz .gt_indent_1 {
+#druexajsdy .gt_indent_1 {
   text-indent: 5px;
 }
 
-#oenhgqaghz .gt_indent_2 {
+#druexajsdy .gt_indent_2 {
   text-indent: 10px;
 }
 
-#oenhgqaghz .gt_indent_3 {
+#druexajsdy .gt_indent_3 {
   text-indent: 15px;
 }
 
-#oenhgqaghz .gt_indent_4 {
+#druexajsdy .gt_indent_4 {
   text-indent: 20px;
 }
 
-#oenhgqaghz .gt_indent_5 {
+#druexajsdy .gt_indent_5 {
   text-indent: 25px;
 }
 
-#oenhgqaghz .katex-display {
+#druexajsdy .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#oenhgqaghz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#druexajsdy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -586,23 +590,23 @@ After completing this course, students are expected to grasp the following knowl
 ::: {.cell-output-display}
 
 ```{=html}
-<div id="jwkdxjzhju" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jwkdxjzhju table {
+<div id="ulbaqpgdca" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ulbaqpgdca table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#jwkdxjzhju thead, #jwkdxjzhju tbody, #jwkdxjzhju tfoot, #jwkdxjzhju tr, #jwkdxjzhju td, #jwkdxjzhju th {
+#ulbaqpgdca thead, #ulbaqpgdca tbody, #ulbaqpgdca tfoot, #ulbaqpgdca tr, #ulbaqpgdca td, #ulbaqpgdca th {
   border-style: none;
 }
 
-#jwkdxjzhju p {
+#ulbaqpgdca p {
   margin: 0;
   padding: 0;
 }
 
-#jwkdxjzhju .gt_table {
+#ulbaqpgdca .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -628,12 +632,12 @@ After completing this course, students are expected to grasp the following knowl
   border-left-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_caption {
+#ulbaqpgdca .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#jwkdxjzhju .gt_title {
+#ulbaqpgdca .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -645,7 +649,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-width: 0;
 }
 
-#jwkdxjzhju .gt_subtitle {
+#ulbaqpgdca .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -657,7 +661,7 @@ After completing this course, students are expected to grasp the following knowl
   border-top-width: 0;
 }
 
-#jwkdxjzhju .gt_heading {
+#ulbaqpgdca .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -669,13 +673,13 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_bottom_border {
+#ulbaqpgdca .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_col_headings {
+#ulbaqpgdca .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -690,7 +694,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_col_heading {
+#ulbaqpgdca .gt_col_heading {
   color: #333333;
   background-color: #E0E0E0;
   font-size: 100%;
@@ -710,7 +714,7 @@ After completing this course, students are expected to grasp the following knowl
   overflow-x: hidden;
 }
 
-#jwkdxjzhju .gt_column_spanner_outer {
+#ulbaqpgdca .gt_column_spanner_outer {
   color: #333333;
   background-color: #E0E0E0;
   font-size: 100%;
@@ -722,15 +726,15 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 4px;
 }
 
-#jwkdxjzhju .gt_column_spanner_outer:first-child {
+#ulbaqpgdca .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#jwkdxjzhju .gt_column_spanner_outer:last-child {
+#ulbaqpgdca .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#jwkdxjzhju .gt_column_spanner {
+#ulbaqpgdca .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -742,11 +746,11 @@ After completing this course, students are expected to grasp the following knowl
   width: 100%;
 }
 
-#jwkdxjzhju .gt_spanner_row {
+#ulbaqpgdca .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#jwkdxjzhju .gt_group_heading {
+#ulbaqpgdca .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -772,7 +776,7 @@ After completing this course, students are expected to grasp the following knowl
   text-align: left;
 }
 
-#jwkdxjzhju .gt_empty_group_heading {
+#ulbaqpgdca .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -787,15 +791,15 @@ After completing this course, students are expected to grasp the following knowl
   vertical-align: middle;
 }
 
-#jwkdxjzhju .gt_from_md > :first-child {
+#ulbaqpgdca .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#jwkdxjzhju .gt_from_md > :last-child {
+#ulbaqpgdca .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#jwkdxjzhju .gt_row {
+#ulbaqpgdca .gt_row {
   padding-top: 5px;
   padding-bottom: 5px;
   padding-left: 5px;
@@ -814,7 +818,7 @@ After completing this course, students are expected to grasp the following knowl
   overflow-x: hidden;
 }
 
-#jwkdxjzhju .gt_stub {
+#ulbaqpgdca .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -827,7 +831,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#jwkdxjzhju .gt_stub_row_group {
+#ulbaqpgdca .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -841,15 +845,15 @@ After completing this course, students are expected to grasp the following knowl
   vertical-align: top;
 }
 
-#jwkdxjzhju .gt_row_group_first td {
+#ulbaqpgdca .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#jwkdxjzhju .gt_row_group_first th {
+#ulbaqpgdca .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#jwkdxjzhju .gt_summary_row {
+#ulbaqpgdca .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -859,16 +863,16 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#jwkdxjzhju .gt_first_summary_row {
+#ulbaqpgdca .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_first_summary_row.thick {
+#ulbaqpgdca .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#jwkdxjzhju .gt_last_summary_row {
+#ulbaqpgdca .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -878,7 +882,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_grand_summary_row {
+#ulbaqpgdca .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -888,7 +892,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#jwkdxjzhju .gt_first_grand_summary_row {
+#ulbaqpgdca .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -898,7 +902,7 @@ After completing this course, students are expected to grasp the following knowl
   border-top-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_last_grand_summary_row_top {
+#ulbaqpgdca .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -908,11 +912,11 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_striped {
+#ulbaqpgdca .gt_striped {
   background-color: #F5F5F5;
 }
 
-#jwkdxjzhju .gt_table_body {
+#ulbaqpgdca .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -921,7 +925,7 @@ After completing this course, students are expected to grasp the following knowl
   border-bottom-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_footnotes {
+#ulbaqpgdca .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -935,7 +939,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_footnote {
+#ulbaqpgdca .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -944,7 +948,7 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#jwkdxjzhju .gt_sourcenotes {
+#ulbaqpgdca .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -958,7 +962,7 @@ After completing this course, students are expected to grasp the following knowl
   border-right-color: #D3D3D3;
 }
 
-#jwkdxjzhju .gt_sourcenote {
+#ulbaqpgdca .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -966,72 +970,72 @@ After completing this course, students are expected to grasp the following knowl
   padding-right: 5px;
 }
 
-#jwkdxjzhju .gt_left {
+#ulbaqpgdca .gt_left {
   text-align: left;
 }
 
-#jwkdxjzhju .gt_center {
+#ulbaqpgdca .gt_center {
   text-align: center;
 }
 
-#jwkdxjzhju .gt_right {
+#ulbaqpgdca .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#jwkdxjzhju .gt_font_normal {
+#ulbaqpgdca .gt_font_normal {
   font-weight: normal;
 }
 
-#jwkdxjzhju .gt_font_bold {
+#ulbaqpgdca .gt_font_bold {
   font-weight: bold;
 }
 
-#jwkdxjzhju .gt_font_italic {
+#ulbaqpgdca .gt_font_italic {
   font-style: italic;
 }
 
-#jwkdxjzhju .gt_super {
+#ulbaqpgdca .gt_super {
   font-size: 65%;
 }
 
-#jwkdxjzhju .gt_footnote_marks {
+#ulbaqpgdca .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#jwkdxjzhju .gt_asterisk {
+#ulbaqpgdca .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#jwkdxjzhju .gt_indent_1 {
+#ulbaqpgdca .gt_indent_1 {
   text-indent: 5px;
 }
 
-#jwkdxjzhju .gt_indent_2 {
+#ulbaqpgdca .gt_indent_2 {
   text-indent: 10px;
 }
 
-#jwkdxjzhju .gt_indent_3 {
+#ulbaqpgdca .gt_indent_3 {
   text-indent: 15px;
 }
 
-#jwkdxjzhju .gt_indent_4 {
+#ulbaqpgdca .gt_indent_4 {
   text-indent: 20px;
 }
 
-#jwkdxjzhju .gt_indent_5 {
+#ulbaqpgdca .gt_indent_5 {
   text-indent: 25px;
 }
 
-#jwkdxjzhju .katex-display {
+#ulbaqpgdca .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#jwkdxjzhju div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ulbaqpgdca div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1081,15 +1085,18 @@ After completing this course, students are expected to grasp the following knowl
 :::
 
 
-
 ## Computing
 
 We will use RStudio and R for this course. 
 
-* **Personal Computer:** Download R, RStudio, Positron, VS-code to your local machine.
+* **Personal Computer:** Download R, RStudio/Positron/VS-code to your local machine.
+
 * **USASK vlab:** If you don't have a personal computer, you can use the USask remote desktop, the browser-based vlab ([https://vlab.usask.ca/](https://vlab.usask.ca/)), 
 
 * **Posit Cloud:** ([https://posit.cloud/](https://posit.cloud/)).
+
+* **GitHub Codespaces:** You can also run R and RStudio in the cloud with a GitHub Codespace, without installing anything locally. See [https://github.com/codespaces](https://github.com/features/codespaces).
+
 * **Google Colab:** You can also run R in the cloud using Google Colaboratory. To open a notebook with R pre-configured, use this direct link: [https://colab.research.google.com/#create=true&language=r](https://colab.research.google.com/#create=true&language=r). Alternatively, you can create a new notebook in Colab and change the runtime type to R (Runtime > Change runtime type > R).
 
 ## Evaluation
