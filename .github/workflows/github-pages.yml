@@ -33,6 +33,25 @@ jobs:
         with:
           fetch-depth: 0 # Important: Fetches all history for git log
 
+      # research.html is not kept in the repository: it is made here, on every
+      # deploy, from research.qmd and the CV sections in _cv/ (which the
+      # workflow in Li_Longhai_CV keeps up to date). With GitHub as the only
+      # builder, a page rendered on a laptop can't conflict with GitHub's.
+      # Same Quarto version as on the laptop, from the release archive: the
+      # runner already has a newer Quarto, and the setup action won't downgrade.
+      - name: Install Quarto 1.9.37
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/quarto.tar.gz" \
+            https://github.com/quarto-dev/quarto-cli/releases/download/v1.9.37/quarto-1.9.37-linux-amd64.tar.gz
+          mkdir -p "$HOME/quarto"
+          tar -xzf "$RUNNER_TEMP/quarto.tar.gz" -C "$HOME/quarto" --strip-components=1
+          echo "$HOME/quarto/bin" >> "$GITHUB_PATH"
+
+      # No R needed: the page has no code. If this fails, nothing is deployed
+      # and the site stays as it was.
+      - name: Render research.qmd
+        run: quarto render research.qmd
+
       - name: Verify Placeholder and Inject Date
         # This multi-line script runs in the runner's shell
         run: |
